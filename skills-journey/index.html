@@ -442,7 +442,7 @@ const now=()=>Date.now();
 const qstat=id=>P.qstats[id]||{a:0,o:0};
 const skillOf=l=>{const t=(l.t||"").toLowerCase();const b=(LES[l.id]?.bk?.n||"");if(b.includes("العلوم"))return "العلوم";if(b.includes("الرياضيات"))return "الرياضيات";if(/نحو|الفعل|اسم الفاعل|اسم الآلة|مصدر|همز|تنوين|ألف لينة/.test(t))return "اللغة العربية · قواعد وإملاء";if(/قرائي|قراءة|استماع|تلخيص|شعري|نص/.test(t))return "اللغة العربية · قراءة";if(/كتابي|شفهي|حوار|خبر|إرشاد|عرض/.test(t))return "اللغة العربية · تواصل";return b||"مهارات عامة"};
 const dueKeys=()=>Object.entries(P.review).filter(([,v])=>v&&v.due<=now()).map(([k])=>k);
-function recordAnswer(t,ok){const st=P.qstats[t.id]||{a:0,o:0};st.a++;if(ok)st.o++;P.qstats[t.id]=st;const key=t.key||t.id;const old=P.review[key]||{interval:0};P.review[key]={due:now()+(ok?Math.max(86400000,(old.interval||1)*2*86400000):86400000),interval:ok?Math.min((old.interval||1)*2,30):1,last:ok?"ok":"wrong"};if(!ok)P.mist[key]=now();}
+function recordAnswer(t,ok){const st=P.qstats[t.id]||{a:0,o:0};st.a++;if(ok)st.o++;P.qstats[t.id]=st;const key=t.key||t.id;const old=P.review[key]||{interval:0,clears:0};const clears=ok?(old.last==="wrong"?1:(old.clears||0)+1):0;P.review[key]={due:now()+(ok?Math.max(86400000,(old.interval||1)*2*86400000):86400000),interval:ok?Math.min((old.interval||1)*2,30):1,last:ok?"ok":"wrong",clears};if(!ok)P.mist[key]=now();else if(clears>=2)delete P.mist[key];}
 function qExplanation(t){return typeof t.explanation==="string"?t.explanation.trim():""}
 /* شرح محسوب لأسئلة الحساب المباشرة؛ يُعرض فقط إذا طابق الإجابة المعتمدة */
 function mathExplanation(t){
@@ -585,6 +585,7 @@ function home(){
       <div><b>${TOTALQ.toLocaleString("en")}</b><small>سؤالًا تدريبيًّا</small></div>
     </div>
   </section>
+  ${P.stats.a<10?`<section class="card"><h2>🧭 ابدأ بتشخيص سريع</h2><p>10 أسئلة قصيرة تساعدنا على اقتراح المهارات التي تستحق البدء بها. ليس اختبارًا رسميًا ولا يؤثر في تقدّمك.</p><button class="go" onclick="swap(startDiagnostic)">ابدأ التشخيص</button></section>`:""}
   ${P.last&&LES[P.last]?`<button class="hm-continue" onclick="go(lessonIntro,'${P.last}')"><span aria-hidden="true">▶️</span><span><small>متابعة من حيث توقّفت</small><b>${LES[P.last].ls.t}</b><small>${GN[LES[P.last].bk.g]} · ${LES[P.last].bk.n}</small></span><span class="hm-go" aria-hidden="true">‹</span></button>`:""}
   <h2 class="hm-h">أختار صفّي</h2>
   <div class="hm-grades">${GR.map(g=>{const bs=BOOKS.filter(b=>b.g===g);const tot=bs.reduce((a,b)=>a+lessonsOf(b).length*3,0),got=bs.reduce((a,b)=>a+lessonsOf(b).reduce((x,l)=>x+stars(l.id),0),0),p=tot?Math.round(got/tot*100):0,y=GSTY[g]||{n:g,c:"g3"};
@@ -657,6 +658,7 @@ function startCastle(pid){const pt=PRT[pid].pt;const per=Math.max(1,Math.ceil(20
   lessonsOf(pt).forEach(l=>{list=list.concat(sh(l.q.map((_,i)=>i)).slice(0,per).map(i=>mkQ(l.id,i)))});
   startQuiz({mode:"castle",id:pid,title:"قلعة "+pt.n,list:sh(list).slice(0,Math.max(20,Math.min(30,list.length)))})}
 function daily(){const list=personalDailyIds();startQuiz({mode:"daily",title:"مهمة اليوم الذكية",hints:3,list:list.length?list:pickFrom(BOOKS.flatMap(lessonsOf).map(l=>l.id),5)});}
+function startDiagnostic(){const g=P.grade||GR[0],books=BOOKS.filter(b=>b.g===g),pool=[];books.forEach(b=>lessonsOf(b).forEach(l=>l.q.forEach((_,i)=>pool.push([l.id,i]))));startQuiz({mode:"diagnostic",title:"تشخيص البداية",hints:0,list:sh(pool).slice(0,10).map(x=>mkQ(x[0],x[1]))});}
 function review(){
   const due=dueKeys();const ks=sh([...new Set([...due,...mist()])]).slice(0,10);
   if(!ks.length){return swap(home),setTimeout(()=>{},0)}
@@ -665,7 +667,7 @@ function review(){
 function step(first){
   if(Q.i>=Q.list.length)return finish();
   const t=Q.list[Q.i];Q.ans=false;Q.hinted=false;
-  const intros={lesson:"نقرأ كل سؤال جيدًا. في هذه المحطة "+Q.hints+" تلميحات، وكل تلميح يحذف إجابة خاطئة.",chest:"تحدٍّ من دروس الفصل، يجمع ما تعلّمناه في المحطات!",castle:"لا تلميحات في القلعة، فهذا اختبار تجريبي يشبه «نافس».",daily:"خمسة أسئلة سريعة لمهمة اليوم. بالتوفيق!",review:"نراجع الأخطاء: الإجابة الصحيحة تُخرج السؤال من الدفتر.",exam:"اختبار تجريبي بنمط «نافس»: لا تلميحات ولا تصحيح أثناء الاختبار، والنتيجة كاملة في النهاية. بالتوفيق!"};
+  const intros={lesson:"نقرأ كل سؤال جيدًا. في هذه المحطة "+Q.hints+" تلميحات، وكل تلميح يحذف إجابة خاطئة.",chest:"تحدٍّ من دروس الفصل، يجمع ما تعلّمناه في المحطات!",castle:"لا تلميحات في القلعة، فهذا اختبار تجريبي يشبه «نافس».",daily:"خمسة أسئلة سريعة لمهمة اليوم. بالتوفيق!",review:"نراجع الأخطاء: نحتاج إجابتين صحيحتين في مراجعتين منفصلتين حتى نتأكد من الإتقان.",diagnostic:"أجب بهدوء. هذا التشخيص يساعدنا على اختيار نقطة بداية مناسبة، وليس اختبارًا رسميًا.",exam:"اختبار تجريبي بنمط «نافس»: لا تلميحات ولا تصحيح أثناء الاختبار، والنتيجة كاملة في النهاية. بالتوفيق!"};
   const intro=first?say("happy",`<p>${intros[Q.mode]}</p>`):"";
   const aid=Q.mode==="exam"?`<div class="exam-bar"><span id="timer" aria-live="off">⏱️ ${fmtT(Q.end-Date.now())}</span><button class="linkbtn" onclick="examQuit()">إنهاء الاختبار</button></div>`:Q.mode==="castle"?`<p class="muted" style="text-align:center">🤖 لا تلميحات في القلعة؛ هذا وقت الاعتماد على النفس!</p>`:(Q.hints>0?`<button class="go alt" id="bb" onclick="hint()">💡 تلميح من الروبوت (${Q.hints})</button>`:`<p class="muted" style="text-align:center">انتهت التلميحات. ثقتي بك كبيرة!</p>`);
   show(`${intro}<div class="prog"><i style="width:${Q.i/Q.list.length*100}%"></i></div>
@@ -706,7 +708,7 @@ function ans(k){
   const t=Q.list[Q.i],selected=t.o[k],ok=selected.id===t.c;P.stats.a++;
   if(Q.mode==="exam"){t.pick=selected.id;t.ok=ok;if(ok){P.stats.o++;Q.score++;Q.by[t.lid]=(Q.by[t.lid]||0)+1}else P.mist[t.key]=Date.now();recordAnswer(t,ok);save();
     t.o.forEach((o,j)=>{const b=$("#o"+j);b.disabled=true;if(j===k)b.classList.add("picked")});setTimeout(()=>{if(Q.mode==="exam"&&Q.list[Q.i]===t){Q.i++;step()}},350);return}
-  if(ok){P.stats.o++;Q.score++;Q.by[t.lid]=(Q.by[t.lid]||0)+1;Q.combo++;Q.best=Math.max(Q.best,Q.combo);if(Q.mode==="review")delete P.mist[t.key]}
+  if(ok){P.stats.o++;Q.score++;Q.by[t.lid]=(Q.by[t.lid]||0)+1;Q.combo++;Q.best=Math.max(Q.best,Q.combo)}
   else{Q.combo=0;P.mist[t.key]=Date.now()}
   recordAnswer(t,ok);
   save();const hb=$("#bb");if(hb)hb.disabled=true;
@@ -724,6 +726,7 @@ function finish(){
   else if(Q.mode==="chest"){const old=P.chest[Q.id]||0;if(sc>old)P.chest[Q.id]=sc;xp+=30+sc*10;extra=`<div class="big-score">🎁 ${st(sc)}</div>`+(sc>=1?postcard(CHP[Q.id].c):"")}
   else if(Q.mode==="castle"){const o=P.castle[Q.id];if(!o||s>o.s)P.castle[Q.id]={s,n};xp+=60+sc*20;extra=`<div class="big-score">${r>=0.9?"🥇":r>=0.7?"🥈":r>=0.5?"🥉":"🎯"}</div>`}
   else if(Q.mode==="daily"){const t=today();if(P.streak.d!==t){P.streak.n=(P.streak.d===yesterday())?P.streak.n+1:1;P.streak.d=t;xp+=20}extra=`<p class="muted" style="text-align:center">🔥 تدريب متتالٍ: ${cnt(P.streak.n,"يوم")}</p>`}
+  else if(Q.mode==="diagnostic"){const by={};Q.list.forEach(x=>{const k=skillOf(LES[x.lid].ls);by[k]=by[k]||{a:0,o:0};by[k].a++;if(x.ok)by[k].o++});const need=Object.entries(by).sort((a,b)=>a[1].o/a[1].a-b[1].o/b[1].a).slice(0,3);extra=`<div class="learn"><b>🎯 اقتراح البداية</b><p>ابدأ بالتدريب على: ${need.map(x=>x[0]).join("، ")||"مهارات صفك"}. هذه توصية تدريبية أولية وليست تقييمًا رسميًا.</p></div>`}
   else{extra=`<p class="muted" style="text-align:center">المتبقي في الدفتر: ${mistN()}</p>`}
   P.xp+=xp;save();if(sc>=2||(Q.mode==="castle"&&r>=0.7))burst();
   let weak="";
@@ -738,7 +741,7 @@ function finish(){
   ${nextBtn}<button class="go ${nextBtn?"alt":""}" onclick="swap(retry)">${Q.mode==="lesson"?"إعادة المحطة بأسئلة جديدة":"محاولة أخرى"}</button>
   <button class="go alt" onclick="back()">${Q.mode==="lesson"||Q.mode==="chest"||Q.mode==="castle"?"العودة إلى الخريطة":"رجوع"}</button>`,{noBack:true});
 }
-function retry(){const m=Q.mode,id=Q.id;if(m==="exam")return startExam(Q.cfg);({lesson:()=>startLesson(id),chest:()=>startChest(id),castle:()=>startCastle(id),daily:daily,review:review})[m]()}
+function retry(){const m=Q.mode,id=Q.id;if(m==="exam")return startExam(Q.cfg);({lesson:()=>startLesson(id),chest:()=>startChest(id),castle:()=>startCastle(id),daily:daily,review:review,diagnostic:startDiagnostic})[m]()}
 
 
 /* ======================== الاختبار التجريبي بنمط نافس ======================== */
