@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>رحلة المهارات | تدريب تفاعلي للصفين الثالث والسادس</title>
 <link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
 <meta name="theme-color" content="#0B67D1">
 <meta name="description" content="رحلة المهارات: تطبيق تعليمي تفاعلي يقدّم مراجعة منظمة لدروس الصفين الثالث والسادس الابتدائي مع أسئلة أصلية وتغذية راجعة فورية.">
 <meta name="application-name" content="رحلة المهارات">
@@ -526,7 +527,7 @@ const isStandalone=()=>{try{return (window.matchMedia&&matchMedia("(display-mode
 const ua=(typeof navigator!=="undefined"&&navigator.userAgent)||"";
 const isIOS=()=>/iphone|ipad|ipod/i.test(ua)||(typeof navigator!=="undefined"&&navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
 if(typeof window!=="undefined"&&window.addEventListener){
-  window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferred=e;if(cur&&(cur.fn===home||cur.fn===install))swap(cur.fn,...cur.a)});
+  window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferred=e;dlUpdate();if(cur&&(cur.fn===home||cur.fn===install))swap(cur.fn,...cur.a)});
   window.addEventListener("appinstalled",()=>{deferred=null;dlUpdate();toast("تم تحميل التطبيق على جهازك 🎉")});
   window.addEventListener("beforeinstallprompt",()=>setTimeout(dlUpdate,0));
 }
@@ -854,7 +855,24 @@ const SHARE='<svg width="26" height="26" viewBox="0 0 24 24" style="vertical-ali
 function doInstall(){if(!deferred)return;deferred.prompt();deferred.userChoice.finally(()=>{deferred=null;swap(install)})}
 
 /* زر التحميل في أعلى الشاشة */
-function dlUpdate(){const b=document.getElementById("dl");if(b)b.hidden=isStandalone()}
+function dlUpdate(){
+  const b=document.getElementById("dl");
+  if(!b)return;
+  if(isStandalone()){b.hidden=true;return}
+  if(deferred){
+    b.hidden=false;
+    b.innerHTML="📲 <span>تثبيت التطبيق</span>";
+    b.setAttribute("aria-label","تثبيت التطبيق على الجهاز");
+    return;
+  }
+  if(isIOS()){
+    b.hidden=false;
+    b.innerHTML="➕ <span>إضافة للشاشة</span>";
+    b.setAttribute("aria-label","طريقة إضافة التطبيق إلى الشاشة الرئيسية");
+    return;
+  }
+  b.hidden=true;
+}
 function quickInstall(){
   if(deferred){deferred.prompt();deferred.userChoice.then(r=>{if(r&&r.outcome==="accepted")toast("جارٍ تحميل التطبيق… 🎉")}).finally(()=>{deferred=null;dlUpdate()});return}
   go(install);
