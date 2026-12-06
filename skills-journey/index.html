@@ -737,7 +737,7 @@ function finish(){
   else if(Q.mode==="chest"){const old=P.chest[Q.id]||0;if(sc>old)P.chest[Q.id]=sc;xp+=30+sc*10;extra=`<div class="big-score">🎁 ${st(sc)}</div>`+(sc>=1?postcard(CHP[Q.id].c):"")}
   else if(Q.mode==="castle"){const o=P.castle[Q.id];if(!o||s>o.s)P.castle[Q.id]={s,n};xp+=60+sc*20;extra=`<div class="big-score">${r>=0.9?"🥇":r>=0.7?"🥈":r>=0.5?"🥉":"🎯"}</div>`}
   else if(Q.mode==="daily"){const t=today();if(P.streak.d!==t){P.streak.n=(P.streak.d===yesterday())?P.streak.n+1:1;P.streak.d=t;xp+=20}extra=`<p class="muted" style="text-align:center">🔥 تدريب متتالٍ: ${cnt(P.streak.n,"يوم")}</p>`}
-  else if(Q.mode==="diagnostic"){const by={};Q.list.forEach(x=>{const k=skillOf(LES[x.lid].ls);by[k]=by[k]||{a:0,o:0};by[k].a++;if(x.ok)by[k].o++});const need=Object.entries(by).sort((a,b)=>a[1].o/a[1].a-b[1].o/b[1].a).slice(0,3);extra=`<div class="learn"><b>🎯 اقتراح البداية</b><p>ابدأ بالتدريب على: ${need.map(x=>x[0]).join("، ")||"مهارات صفك"}. هذه توصية تدريبية أولية وليست تقييمًا رسميًا.</p></div>`}
+  else if(Q.mode==="diagnostic"){const missed=[...new Set(Q.list.filter(x=>!x.ok).map(x=>x.lid))].slice(0,3);extra=`<div class="learn"><b>🎯 اقتراح البداية</b><p>${missed.length?"يمكنك البدء بمراجعة الدروس التالية بناءً على الأسئلة التي أخطأت فيها:":"أجبت عن أسئلة هذه المحاولة كلها بصورة صحيحة. يمكنك اختيار أي درس لمواصلة التدريب."} هذه عينة صغيرة وليست تقييمًا رسميًا للإتقان.</p></div>${missed.map(id=>`<button class="go alt" onclick="swap(lessonIntro,'${id}')">مراجعة: ${escQ(LES[id].ls.t)}</button>`).join("")}`}
   else{extra=`<p class="muted" style="text-align:center">المتبقي في الدفتر: ${mistN()}</p>`}
   P.xp+=xp;save();if(sc>=2||(Q.mode==="castle"&&r>=0.7))burst();
   let weak="";
