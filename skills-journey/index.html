@@ -804,7 +804,7 @@ function examFinish(timeUp){
   <div class="big-score">${s} / ${n}</div>
   <div class="chips" style="justify-content:center"><span class="chip">${Math.round(r*100)}%</span><span class="chip">المستوى: ${lvl}</span><span class="chip">⏱️ ${fmtT(used)}</span><span class="chip">+${xp} نقطة ⭐</span></div>
   <h2>النتيجة حسب الوحدة أو الفصل</h2>${rows}
-  ${wrong.length?`<h2 style="margin-top:14px">تصحيح الأخطاء (${wrong.length})</h2><p class="fine">أُضيفت هذه الأسئلة إلى دفتر الأخطاء للمراجعة لاحقًا.</p>${rev}`:`<p class="muted" style="text-align:center">لا أخطاء! أداء رائع 🎉</p>`}
+  ${wrong.length?`<h2 style="margin-top:14px">مراجعة الإجابات (${wrong.length})</h2><p class="fine">أُضيفت الإجابات غير الصحيحة إلى دفتر الأخطاء. تظهر الأسئلة التي لم تُجب عنها هنا أيضًا للمراجعة.</p>${rev}`:`<p class="muted" style="text-align:center">لا أخطاء! أداء رائع 🎉</p>`}
   <aside class="parent"><b>👨‍👩‍👧 للأسرة</b><p>المستوى تقديري للتدريب فقط. الأهم: مراجعة الأخطاء معًا، ثم إعادة الاختبار بعد أسبوع لملاحظة التقدّم.</p></aside>
   <button class="go" onclick="swap(retry)">اختبار جديد بأسئلة مختلفة</button><button class="go alt" onclick="swap(home)">الشاشة الرئيسية</button>`,{noBack:true});
 }
@@ -823,7 +823,8 @@ function importProgress(input){const file=input.files&&input.files[0];if(!file)r
 function family(){
   const g=P.grade||GR[0],f=familySummary(g);
   const line=c=>`<li><b>${c.n}</b> <small>(${c.b}) · ${Math.round(c.o/c.a*100)}%</small></li>`;
-  const trend=f.ex.length>=2?(()=>{const a=f.ex[f.ex.length-2],b=f.ex[f.ex.length-1];const d=Math.round(b.s/b.n*100)-Math.round(a.s/a.n*100);return d>0?`تحسّن بمقدار ${d} نقطة مئوية بين آخر اختبارين تجريبيين 📈`:d<0?`انخفض بمقدار ${-d} نقطة مئوية بين آخر اختبارين تجريبيين؛ مراجعة الأخطاء ستساعد.`:"ثبات في آخر اختبارين تجريبيين."})():"";
+  const latest=f.ex[f.ex.length-1],comparable=latest?f.ex.filter(x=>x.sid===latest.sid&&x.n===latest.n):[];
+  const trend=comparable.length>=2?(()=>{const a=comparable[comparable.length-2],b=comparable[comparable.length-1];const d=Math.round(b.s/b.n*100)-Math.round(a.s/a.n*100);return d>0?`ارتفعت النتيجة ${d} نقطة مئوية بين آخر اختبارين بالمادة والطول نفسيهما؛ تختلف الأسئلة بين المحاولتين.`:d<0?`انخفضت النتيجة ${-d} نقطة مئوية بين آخر اختبارين بالمادة والطول نفسيهما؛ تختلف الأسئلة بين المحاولتين.`:"تساوت النتيجة في آخر اختبارين بالمادة والطول نفسيهما؛ تختلف الأسئلة بين المحاولتين."})():"";
   show(`<h1>👨‍👩‍👧 ملخّص للأسرة</h1>
   <div class="seg" role="group" aria-label="الصف">${GR.map(x=>`<button class="${x===g?"on":""}" onclick="P.grade=${x};save();swap(family)">${GN[x]}</button>`).join("")}</div>
   ${f.A<10?`<div class="card"><p>لا توجد بيانات كافية بعد. بعد الإجابة عن 10 أسئلة على الأقل يظهر هنا ملخّص واضح لنقاط القوة وما يحتاج إلى دعم.</p></div>`:`
