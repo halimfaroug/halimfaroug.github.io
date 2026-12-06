@@ -359,6 +359,8 @@ footer .linkbtn{font-size:13px}
 @media (max-width:370px){.top .brand{font-size:16px}.dl-btn{padding:6px 10px;font-size:13px}}
 :root[data-font="large"] #app{zoom:1.12}:root[data-font="xl"] #app{zoom:1.25}
 .setting-row .pill.on{background:#0B67D1;color:#fff;border-color:#0B67D1}
+:root[data-calm="true"] *, :root[data-calm="true"] *::before, :root[data-calm="true"] *::after{animation:none!important;transition:none!important}
+:root[data-calm="true"] .hm-stats, :root[data-calm="true"] .hm-level, :root[data-calm="true"] .xp, :root[data-calm="true"] #fx{display:none!important}
 </style>
 
 <script src="/count.js" defer></script>
@@ -394,7 +396,7 @@ function normalizeProgress(raw){
     xp:num(src.xp),stats:{a:num(stats.a),o:num(stats.o)},
     streak:{d:typeof streak.d==="string"?streak.d:"",n:num(streak.n)},
     qstats:map("qstats"),review:map("review"),daily:{d:typeof daily.d==="string"?daily.d:"",done:num(daily.done)},ach:map("ach"),grade:[3,6].includes(src.grade)?src.grade:0,last:typeof src.last==="string"?src.last:"",exams:Array.isArray(src.exams)?src.exams.filter(x=>x&&typeof x==="object").slice(-30):[],
-    settings:{theme:["auto","light","dark"].includes(settings.theme)?settings.theme:"auto",font:["normal","large","xl"].includes(settings.font)?settings.font:"normal",digits:settings.digits==="en"?"en":"ar"}};
+    settings:{theme:["auto","light","dark"].includes(settings.theme)?settings.theme:"auto",font:["normal","large","xl"].includes(settings.font)?settings.font:"normal",digits:settings.digits==="en"?"en":"ar",calm:settings.calm===true}};
 }
 let P={};try{P=normalizeProgress(JSON.parse(localStorage.getItem("skj2")||"{}"))}catch(e){P=normalizeProgress({})}
 const save=()=>{try{localStorage.setItem("skj2",JSON.stringify(P))}catch(e){}};
@@ -513,8 +515,10 @@ function startNumObserver(){
   numObs.observe(document.body,{subtree:true,childList:true,characterData:true});
   arabizeIn(document.body);
 }
-function applySettings(){const r=document.documentElement;const st=P.settings||{};if(st.theme&&st.theme!=="auto")r.dataset.theme=st.theme;else delete r.dataset.theme;r.dataset.font=st.font||"normal";if(document.body){startNumObserver();if(numMode()==="ar")arabizeIn(document.body)}}
+function applySettings(){const r=document.documentElement;const st=P.settings||{};if(st.theme&&st.theme!=="auto")r.dataset.theme=st.theme;else delete r.dataset.theme;r.dataset.font=st.font||"normal";r.dataset.calm=st.calm?"true":"false";if(document.body){startNumObserver();if(numMode()==="ar")arabizeIn(document.body)}}
 function settings(){const st=P.settings||{};show(`<h1>⚙️ تخصيص الرحلة</h1><p class="muted">إعدادات تساعد على التركيز والقراءة.</p><div class="setting-row"><span><b>المظهر</b><small>تلقائي أو فاتح أو داكن</small></span><span><button class="pill${st.theme==="light"?" on":""}" onclick="P.settings.theme='light';applySettings();save();settings()">فاتح</button><button class="pill${st.theme==="dark"?" on":""}" onclick="P.settings.theme='dark';applySettings();save();settings()">داكن</button><button class="pill${(st.theme||"auto")==="auto"?" on":""}" onclick="P.settings.theme='auto';applySettings();save();settings()">تلقائي</button></span></div><div class="setting-row"><span><b>حجم الخط</b><small>مفيد للقراءة المريحة</small></span><span><button class="pill${(st.font||"normal")==="normal"?" on":""}" onclick="P.settings.font='normal';applySettings();save();settings()">عادي</button><button class="pill${st.font==="large"?" on":""}" onclick="P.settings.font='large';applySettings();save();settings()">كبير</button><button class="pill${st.font==="xl"?" on":""}" onclick="P.settings.font='xl';applySettings();save();settings()">أكبر</button></span></div><div class="setting-row"><span><b>الأرقام</b><small>كما في الكتاب المدرسي، أو أرقام <span data-latin>123</span></small></span><span><button class="pill${numMode()==="ar"?" on":""}" onclick="P.settings.digits='ar';save();settings()">١٢٣ كما في الكتاب</button><button class="pill${numMode()==="en"?" on":""}" data-latin onclick="P.settings.digits='en';save();location.reload()">123</button></span></div><div class="card"><h2>🔊 وصول أفضل</h2><p>يدعم التطبيق لوحة المفاتيح، وتباين الألوان، وقارئ الشاشة في الجهاز، ويقلل الحركة عند تفعيل إعداد تقليل الحركة في النظام.</p></div><button class="go alt" onclick="back()">رجوع</button>`)}
+const originalSettings=settings;
+settings=function(){originalSettings();const box=document.createElement("div");box.className="setting-row";box.innerHTML=`<span><b>وضع هادئ</b><small>يقلل الحركة ويخفي النقاط والسلسلة من الشاشة الرئيسية.</small></span><button class="pill${P.settings.calm?" on":""}" type="button" aria-pressed="${P.settings.calm}">${P.settings.calm?"مفعّل":"غير مفعّل"}</button>`;box.querySelector("button").onclick=()=>{P.settings.calm=!P.settings.calm;save();applySettings();settings()};document.querySelector("#app").insertBefore(box,document.querySelector("#app .card"))};
 function skillMap(){const g=P.grade||GR[0],bs=BOOKS.filter(b=>b.g===g),stats={};bs.flatMap(lessonsOf).forEach(l=>{const k=skillOf(l);stats[k]=stats[k]||{a:0,o:0,lessons:0};stats[k].lessons++;l.q.forEach(q=>{const x=qstat(q.id);stats[k].a+=x.a;stats[k].o+=x.o})});const rows=Object.entries(stats).map(([k,v])=>{const pct=v.a?Math.round(v.o/v.a*100):0;return `<div class="skill-card"><b><span>${k}</span><span>${pct}%</span></b><small>${cnt(v.a,"محاولة")} · ${cnt(v.lessons,"درس")}</small><div class="bar"><i style="width:${pct}%"></i></div></div>`}).join("");show(`<h1>🧭 خريطة المهارات</h1><p class="muted">تتحدث الخريطة تلقائيًا حسب إجاباتك، وتُظهر المهارات التي تحتاج إلى تدريب إضافي.</p><div class="skill-grid">${rows||'<p class="muted">تظهر الخريطة بعد بدء التدريب.</p>'}</div><button class="go alt" onclick="back()">رجوع</button>`)}
 applySettings();
 
