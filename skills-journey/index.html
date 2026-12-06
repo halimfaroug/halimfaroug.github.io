@@ -451,6 +451,8 @@ function mathExplanation(t){
   const ct=(t.o.find(o=>o.id===t.c)||{}).text;if(ct==null)return "";
   const cv=n(String(ct).replace(/[⁦-⁩]/g,"").trim());if(!Number.isFinite(cv))return "";
   const E=(s)=>L+s+R;
+  let word=p.match(/^وُزّع عدد الكتب\s+(\d+)\s+على\s+(\d+)\s+موضوعات بالتساوي\. ما عدد الكتب في كل موضوع؟$/);
+  if(word){const a=n(word[1]),b=n(word[2]);if(b&&a/b===cv)return `افهم: لدينا ${a} كتابًا موزعة بالتساوي على ${b} موضوعات. خطّط: نقسم عدد الكتب على عدد الموضوعات. حلّ: ${E(`${a} ÷ ${b} = ${cv}`)}. تحقّق: ${E(`${cv} × ${b} = ${a}`)}.`;}
   let m=p.match(/^(?:ما )?(?:ناتج|احسب|أوجد ناتج)\s*:?\s*(\d[\d,]*)\s*([×÷−+])\s*(\d[\d,]*)\s*(?:=\s*(?:\?|؟|_+|…)?)?\s*(?:هو)?\s*[:؟?]?\s*$/);
   if(m){const a=n(m[1]),op=m[2],b=n(m[3]);const r=op==="×"?a*b:op==="÷"?(b?a/b:NaN):op==="−"?a-b:a+b;if(!(Math.abs(r-cv)<1e-9))return "";
     if(op==="×")return `${E(`${f(a)} × ${f(b)} = ${f(r)}`)}، أي ${Number.isInteger(a)&&a>0?cnt(a,"مجموعة"):f(a)+" مجموعات"} في كل منها ${f(b)}.`;
@@ -469,7 +471,7 @@ function mathExplanation(t){
 function feedbackHelp(t,ok){
   const own=qExplanation(t);if(own)return {title:ok?"شرح الإجابة":"لماذا؟",text:own};
   const m=mathExplanation(t);if(m)return {title:ok?"كيف نحسبها؟":"لماذا؟",text:m};
-  if(!ok){const tip=(LES[t.lid]&&LES[t.lid].ls&&LES[t.lid].ls.tip)||"";if(tip)return {title:"تذكير من الدرس",text:escQ(tip)};}
+  if(!ok){const tip=(LES[t.lid]&&LES[t.lid].ls&&LES[t.lid].ls.tip)||"";if(tip)return {title:"فكّر في المهارة",text:escQ(tip)+" أعد قراءة السؤال، وحدّد المطلوب، ثم قارن كل خيار بهذه الفكرة. إذا لم يتضح السبب، اطلب المساعدة من معلّمك أو أحد أفراد أسرتك."};}
   return null;
 }
 function adaptiveIndexes(l){const arr=l.q.map((q,i)=>({i,q,st:qstat(q.id)}));const due=new Set(dueKeys().map(k=>k.split("#")[0]));arr.sort((x,y)=>{const xd=due.has(x.q.id)?0:1,yd=due.has(y.q.id)?0:1;if(xd!==yd)return xd-yd;const xa=x.st.a?x.st.o/x.st.a:-1,ya=y.st.a?y.st.o/y.st.a:-1;return xa-ya||Math.random()-.5});return arr.map(x=>x.i)}
