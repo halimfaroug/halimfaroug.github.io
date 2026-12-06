@@ -675,12 +675,12 @@ function step(first){
   const t=Q.list[Q.i];Q.ans=false;Q.hinted=false;
   const intros={lesson:"نقرأ كل سؤال جيدًا. في هذه المحطة "+Q.hints+" تلميحات، وكل تلميح يحذف إجابة خاطئة.",chest:"تحدٍّ من دروس الفصل، يجمع ما تعلّمناه في المحطات!",castle:"لا تلميحات في القلعة، فهذا اختبار تجريبي يشبه «نافس».",daily:"خمسة أسئلة سريعة لمهمة اليوم. بالتوفيق!",review:"نراجع الأخطاء: نحتاج إجابتين صحيحتين في مراجعتين منفصلتين حتى نتأكد من الإتقان.",diagnostic:"أجب بهدوء. هذا التشخيص يساعدنا على اختيار نقطة بداية مناسبة، وليس اختبارًا رسميًا.",exam:"اختبار تجريبي بنمط «نافس»: لا تلميحات ولا تصحيح أثناء الاختبار، والنتيجة كاملة في النهاية. بالتوفيق!"};
   const intro=first?say("happy",`<p>${intros[Q.mode]}</p>`):"";
-  const aid=Q.mode==="exam"?`<div class="exam-bar"><span id="timer" aria-live="off">⏱️ ${fmtT(Q.end-Date.now())}</span><button class="linkbtn" onclick="examQuit()">إنهاء الاختبار</button></div>`:Q.mode==="castle"?`<p class="muted" style="text-align:center">🤖 لا تلميحات في القلعة؛ هذا وقت الاعتماد على النفس!</p>`:(Q.hints>0?`<button class="go alt" id="bb" onclick="hint()">💡 تلميح من الروبوت (${Q.hints})</button>`:`<p class="muted" style="text-align:center">انتهت التلميحات. ثقتي بك كبيرة!</p>`);
+  const aid=Q.mode==="exam"?`<div class="exam-bar"><span id="timer" aria-live="off">⏱️ ${fmtT(Q.end-Date.now())}</span><button class="linkbtn" onclick="examQuit()">إنهاء الاختبار</button></div><p>تمت الإجابة: ${Q.list.filter(x=>x.pick).length} من ${Q.list.length} · للمراجعة: ${Q.list.filter(x=>x.flag).length}</p><button class="go alt" onclick="Q.list[Q.i].flag=!Q.list[Q.i].flag;step()">${t.flag?"إلغاء علامة المراجعة":"⚑ ضع علامة للمراجعة"}</button><div class="quick-grid"><button class="go alt" ${Q.i===0?"disabled":""} onclick="examMove(-1)">السؤال السابق</button><button class="go alt" ${Q.i===Q.list.length-1?"disabled":""} onclick="examMove(1)">السؤال التالي</button></div><div role="group" aria-label="التنقل بين أسئلة الاختبار">${Q.list.map((x,i)=>`<button class="pill" type="button" aria-label="السؤال ${i+1}${x.pick?"، تمت الإجابة":"، لم تتم الإجابة"}${x.flag?"، للمراجعة":""}" ${i===Q.i?'aria-current="step"':""} onclick="examGo(${i})">${i+1}${x.flag?" ⚑":x.pick?" ✓":""}</button>`).join(" ")}</div>`:Q.mode==="castle"?`<p class="muted" style="text-align:center">🤖 لا تلميحات في القلعة؛ هذا وقت الاعتماد على النفس!</p>`:(Q.hints>0?`<button class="go alt" id="bb" onclick="hint()">💡 تلميح من الروبوت (${Q.hints})</button>`:`<p class="muted" style="text-align:center">انتهت التلميحات. ثقتي بك كبيرة!</p>`);
   show(`${intro}<div class="prog"><i style="width:${Q.i/Q.list.length*100}%"></i></div>
   <div class="quiz-meta"><span>${Q.title} · سؤال ${Q.i+1} من ${Q.list.length}${Q.combo>=3?` · 🔥 ×${Q.combo}`:""}</span><span class="skill">مهارة: ${LES[t.lid]?.ls.t||"تدريب"}</span></div>
   ${t.ctx?`<div class="plabel">لنقرأ جيدًا:</div><div class="passage"><div${isVoweled(t.ctx)?' class="naskh"':""}>${t.ctx}</div></div>`:""}
   <div class="card"><div class="q" dir="auto">${t.qhtml||qHtml(t.q)}</div></div>
-  <div class="opts" role="group" aria-label="خيارات الإجابة">${t.o.map((o,k)=>`<button class="opt" id="o${k}" data-option-id="${o.id}" dir="auto" onclick="ans(${k})"><span class="option-letter" aria-hidden="true">${["أ","ب","ج","د","هـ"][k]||k+1}</span><span${isVoweled(o.text)?' class="naskh"':""}>${o.text}</span></button>`).join("")}</div>
+  <div class="opts" role="group" aria-label="خيارات الإجابة">${t.o.map((o,k)=>`<button class="opt${Q.mode==="exam"&&t.pick===o.id?" picked":""}" id="o${k}" data-option-id="${o.id}" ${Q.mode==="exam"?`aria-pressed="${t.pick===o.id}"`:""} dir="auto" onclick="ans(${k})"><span class="option-letter" aria-hidden="true">${["أ","ب","ج","د","هـ"][k]||k+1}</span><span${isVoweled(o.text)?' class="naskh"':""}>${o.text}</span></button>`).join("")}</div>
   <div id="ai">${aid}</div><div id="fb" aria-live="polite"></div><div id="toast" aria-live="polite"></div>`,{quiz:true});
 }
 function hint(){
@@ -715,10 +715,10 @@ function sendQuestionReport(){
   try{location.href=href}catch(e){}
 }
 function ans(k){
-  if(Q.ans)return;Q.ans=true;
-  const t=Q.list[Q.i],selected=t.o[k],ok=selected.id===t.c;t.ok=ok;P.stats.a++;
-  if(Q.mode==="exam"){t.pick=selected.id;t.ok=ok;if(ok){P.stats.o++;Q.score++;Q.by[t.lid]=(Q.by[t.lid]||0)+1}else P.mist[t.key]=Date.now();recordAnswer(t,ok);save();
-    t.o.forEach((o,j)=>{const b=$("#o"+j);b.disabled=true;if(j===k)b.classList.add("picked")});setTimeout(()=>{if(Q.mode==="exam"&&Q.list[Q.i]===t){Q.i++;step()}},350);return}
+  if(Q.ans)return;
+  const t=Q.list[Q.i],selected=t.o[k],ok=selected.id===t.c;
+  if(Q.mode==="exam"){t.pick=selected.id;step();return}
+  Q.ans=true;t.ok=ok;P.stats.a++;
   if(ok){P.stats.o++;Q.score++;Q.by[t.lid]=(Q.by[t.lid]||0)+1;Q.combo++;Q.best=Math.max(Q.best,Q.combo)}
   else{Q.combo=0;P.mist[t.key]=Date.now()}
   recordAnswer(t,ok);
@@ -769,7 +769,7 @@ function mockSetup(){
     <div class="mock-btns"><button class="go alt" onclick="go(startExam,{bid:'${b.id}',n:15})">قصير · 15 سؤالًا · 15 دقيقة</button>
     <button class="go" onclick="go(startExam,{bid:'${b.id}',n:${EXAM_LEN[g]||30}})">كامل · ${EXAM_LEN[g]||30} سؤالًا · ${EXAM_LEN[g]||30} دقيقة</button></div></div>`).join("")}</div>
   ${P.exams.length?`<h2 style="margin-top:16px">آخر النتائج</h2>${P.exams.slice(-5).reverse().map(x=>`<div class="row"><span><b>${GN[x.g]||""} · ${x.sn}</b><small>${x.d}</small></span><b>${Math.round(x.s/x.n*100)}%</b></div>`).join("")}`:""}
-  <p class="fine" style="margin-top:12px">هذا تدريب تقريبي مستقل وليس محاكاة رسمية؛ عدد الأسئلة والوقت وتوزيع المهارات وطريقة التقييم قد تختلف عن الاختبار الفعلي. الأسئلة أصلية وليست من «نافس»، والنتيجة لا تتنبأ بالنتيجة الرسمية. ينتقل الاختبار إلى السؤال التالي بعد اختيار الإجابة، ولا يمكن تغييرها في هذه النسخة.</p>`);
+  <p class="fine" style="margin-top:12px">هذا تدريب تقريبي مستقل وليس محاكاة رسمية؛ عدد الأسئلة والوقت وتوزيع المهارات وطريقة التقييم قد تختلف عن الاختبار الفعلي. الأسئلة أصلية وليست من «نافس»، والنتيجة لا تتنبأ بالنتيجة الرسمية. يمكنك التنقل بين الأسئلة وتغيير الإجابة ووضع علامة للمراجعة قبل إنهاء الاختبار.</p>`);
 }
 function examPick(b,n){
   const ls=lessonsOf(b),reading=ls.filter(l=>LES[l.id].pt.id.endsWith("ar-p3")),rest=ls.filter(l=>!LES[l.id].pt.id.endsWith("ar-p3"));
@@ -789,9 +789,12 @@ function startExam(cfg){
     if(left<=0){clearInterval(examTick);examFinish(true)}},1000);
 }
 function examQuit(){if(confirmQuit()){examFinish(false)}}
+function examGo(i){if(!Q||Q.mode!=="exam"||Q.done||i<0||i>=Q.list.length)return;Q.i=i;step()}
+function examMove(delta){examGo(Q.i+delta)}
 let quitArm=0;function confirmQuit(){const now=Date.now();if(now-quitArm<4000)return true;quitArm=now;toast("اضغطوا «إنهاء الاختبار» مرة أخرى للتأكيد؛ الأسئلة غير المجابة تُحسب خطأ.");return false}
 function examFinish(timeUp){
   clearInterval(examTick);if(!Q||Q.mode!=="exam"||Q.done)return;Q.done=true;
+  Q.score=0;Q.by={};Q.list.forEach(t=>{if(!t.pick)return;t.ok=t.pick===t.c;P.stats.a++;if(t.ok){P.stats.o++;Q.score++;Q.by[t.lid]=(Q.by[t.lid]||0)+1}recordAnswer(t,t.ok)});
   const b=BOOKS.find(x=>x.id===Q.bid),n=Q.list.length,s=Q.score,r=n?s/n:0,used=Math.min(Date.now(),Q.end)-Q.start;
   P.exams.push({d:today(),g:b.g,sid:b.sid,sn:b.n,s,n,t:Math.round(used/1000)});P.exams=P.exams.slice(-30);
   const xp=s*10+40;P.xp+=xp;save();if(r>=0.7)burst();
@@ -799,7 +802,7 @@ function examFinish(timeUp){
   const rows=Object.values(byC).sort((a,b)=>a.o/a.a-b.o/b.a).map(c=>{const p=Math.round(c.o/c.a*100);return `<div class="row"><span><b>${c.n}</b><small>${c.o} من ${c.a}</small><span class="hm-gbar" style="margin-top:4px"><i style="width:${p}%"></i></span></span><b>${p}%</b></div>`}).join("");
   const wrong=Q.list.filter(x=>!x.ok);
   const rev=wrong.map((x,i)=>{const c=x.o.find(o=>o.id===x.c),p=x.o.find(o=>o.id===x.pick);return `<details class="card exam-rev"><summary><b>${i+1}.</b> <span dir="auto">${x.qhtml||qHtml(x.q)}</span></summary>${x.ctx?`<div class="passage" style="margin-top:8px"><div>${x.ctx}</div></div>`:""}<p>✅ الصحيح: <b dir="auto">${c?c.text:""}</b></p>${p?`<p>✖️ إجابتي: <span dir="auto">${p.text}</span></p>`:"<p>⏳ لم تتم الإجابة</p>"}${x.explanation?`<p class="fine">${x.explanation}</p>`:""}</details>`}).join("");
-  const lvl=r>=0.85?"متقدّم 🌟":r>=0.65?"متمكّن 👍":r>=0.45?"قريب من التمكّن 💪":"يحتاج إلى دعم 🤝";
+  const lvl=Q.list.some(x=>!x.pick)?"اختبار غير مكتمل":r>=0.85?"متقدّم 🌟":r>=0.65?"متمكّن 👍":r>=0.45?"قريب من التمكّن 💪":"يحتاج إلى دعم 🤝";
   show(`${say(r>=0.5?"happy":"sad",`<b>${timeUp&&Q.i<n?"انتهى الوقت! ":""}نتيجة الاختبار التجريبي</b><p>${b.n} · ${GN[b.g]}</p>`)}
   <div class="big-score">${s} / ${n}</div>
   <div class="chips" style="justify-content:center"><span class="chip">${Math.round(r*100)}%</span><span class="chip">المستوى: ${lvl}</span><span class="chip">⏱️ ${fmtT(used)}</span><span class="chip">+${xp} نقطة ⭐</span></div>
