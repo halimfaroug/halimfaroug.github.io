@@ -1,4 +1,4 @@
-const CACHE = 'skills-journey-clean-v40';
+const CACHE = 'skills-journey-clean-v41';
 const CORE = [
   './',
   './manifest.webmanifest',
@@ -14,11 +14,24 @@ self.addEventListener('activate', event => {
 });
 self.addEventListener('fetch', event => {
   if (event.request.method !== 'GET') return;
-  event.respondWith(caches.match(event.request).then(cached => cached || fetch(event.request).then(response => {
-    const copy = response.clone();
-    caches.open(CACHE).then(cache => cache.put(event.request, copy));
+  if (new URL(event.request.url).origin !== self.location.origin) return;
+  if (event.request.mode === 'navigate') {
+    event.respondWith(fetch(event.request).then(async response => {
+      if (response.ok) {
+        const copy = response.clone();
+        try { await (await caches.open(CACHE)).put('./index.html', copy); } catch (_) {}
+      }
+      return response;
+    }).catch(async () => (await caches.match('./index.html')) || Response.error()));
+    return;
+  }
+  event.respondWith(caches.match(event.request).then(cached => cached || fetch(event.request).then(async response => {
+    if (response.ok) {
+      const copy = response.clone();
+      try { await (await caches.open(CACHE)).put(event.request, copy); } catch (_) {}
+    }
     return response;
-  }).catch(() => caches.match('./index.html'))));
+  })));
 });
 self.addEventListener('message', event => {
   if (event.data && event.data.type === 'SKIP_WAITING') self.skipWaiting();
