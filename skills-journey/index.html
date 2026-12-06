@@ -809,6 +809,8 @@ function familySummary(g){
   const ex=P.exams.filter(x=>x.g===g);
   return {g,A,O,acc:A?Math.round(O/A*100):0,strong,weak,ex,streak:streakN()};
 }
+function exportProgress(){const blob=new Blob([JSON.stringify({format:"skills-journey-progress",version:1,progress:P},null,2)],{type:"application/json"});const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="رحلة-المهارات-تقدمي.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+function importProgress(input){const file=input.files&&input.files[0];if(!file)return;if(file.size>2000000){alert("الملف كبير جدًا.");input.value="";return}const reader=new FileReader();reader.onload=()=>{try{const data=JSON.parse(reader.result);if(!data||data.format!=="skills-journey-progress"||data.version!==1||!data.progress||typeof data.progress!=="object"||Array.isArray(data.progress))throw new Error("invalid");if(!confirm("سيحل التقدم الموجود في الملف محل التقدم الحالي على هذا الجهاز. هل تريد المتابعة؟")){input.value="";return}P=normalizeProgress(data.progress);save();applySettings();alert("تم استيراد التقدم بنجاح.");swap(home)}catch(e){alert("تعذّر قراءة الملف. اختر نسخة احتياطية صالحة من رحلة المهارات.");input.value=""}};reader.onerror=()=>{alert("تعذّرت قراءة الملف.");input.value=""};reader.readAsText(file)}
 function family(){
   const g=P.grade||GR[0],f=familySummary(g);
   const line=c=>`<li><b>${c.n}</b> <small>(${c.b}) · ${Math.round(c.o/c.a*100)}%</small></li>`;
@@ -823,6 +825,7 @@ function family(){
   </div>`}
   <div class="card"><h3>✅ ما ننصح به</h3><ul><li>تدريب 15 دقيقة يوميًّا، خمسة أيام في الأسبوع.</li><li>${f.weak.length?`البدء بـ«${f.weak[0].n}» من خلال «مهمة اليوم».`:"إكمال المحطات التالية في الرحلة."}</li><li>مراجعة «دفتر الأخطاء» معًا مرة في الأسبوع، واختبار تجريبي كل أسبوعين.</li></ul></div>
   <button class="go alt" onclick="window.print()">🖨️ طباعة الملخّص</button>
+  <div class="card"><h2>💾 نسخة من التقدّم</h2><p>يُحفظ التقدّم على هذا الجهاز وقد يُفقد عند مسح بيانات المتصفح أو تغيير الجهاز. احتفظ بنسخة لاستعادتها لاحقًا؛ يحتوي الملف على نتائج التدريب، فاحتفظ به في مكان آمن.</p><button class="go alt" onclick="exportProgress()">تنزيل نسخة احتياطية</button><label for="progress-file">استعادة نسخة احتياطية:</label> <input id="progress-file" type="file" accept="application/json,.json" onchange="importProgress(this)"></div>
   <p class="fine">نتائج طفلك وتقدّمه محفوظة على هذا الجهاز فقط، ولا تُرسل إلى أي جهة.</p>`);
 }
 /* ======================== تقدّمي ======================== */
