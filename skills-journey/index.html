@@ -690,6 +690,10 @@ function hint(){
   const b=$("#o"+j);b.disabled=true;b.classList.add("gone");$("#ai").innerHTML=gx(say("think","حذفتُ إجابة خاطئة. بقيت خيارات أقل!"));
 }
 function reportQuestion(){
+  const fb=document.getElementById("fb");if(!fb||document.getElementById("report-category"))return;
+  fb.insertAdjacentHTML("beforeend",`<div class="card"><label for="report-category">ما نوع المشكلة؟</label><select id="report-category"><option value="إجابة غير صحيحة">إجابة غير صحيحة</option><option value="صياغة غير واضحة">صياغة غير واضحة</option><option value="خطأ لغوي أو إملائي">خطأ لغوي أو إملائي</option><option value="مستوى غير مناسب">مستوى غير مناسب</option><option value="مشكلة أخرى">مشكلة أخرى</option></select><p class="fine">سيفتح تطبيق البريد برسالة قابلة للمراجعة. لن تُرسل حتى تضغط إرسال في البريد.</p><button class="go alt" type="button" onclick="sendQuestionReport()">فتح رسالة البلاغ</button></div>`);
+}
+function sendQuestionReport(){
   const t=Q&&Q.list&&Q.list[Q.i]; if(!t)return;
   const key="رحلة المهارات:بلاغات";
   let reports=[];
@@ -701,7 +705,8 @@ function reportQuestion(){
   const clean=s=>String(s||"").replace(/<br\s*\/?>/gi," / ").replace(/<[^>]+>/g,"").replace(/[\u2066-\u2069]/g,"").replace(/\s+/g," ").trim();
   const cut=(s,n)=>s.length>n?s.slice(0,n)+"…":s;
   const right=t.o.find(o=>o.id===t.c);
-  const body=["السلام عليكم،","أودّ الإبلاغ عن مشكلة في هذا السؤال:","","المشكلة: (اكتبوا هنا ما لاحظتموه)","","— بيانات السؤال —",
+  const category=document.getElementById("report-category")?.value||"مشكلة أخرى";
+  const body=["السلام عليكم،","أودّ الإبلاغ عن مشكلة في هذا السؤال:","","نوع المشكلة: "+category,"التفاصيل: (اكتبوا هنا ما لاحظتموه)","","— بيانات السؤال —",
     `${GN[L.bk.g]} · ${L.bk.n} · ${L.pt.n}`,`الفصل: ${L.c.n}`,`الدرس: ${L.ls.t}`,`رمز السؤال: ${t.id}`,
     `السؤال: ${cut(clean(t.q),300)}`,...t.o.map((o,j)=>`${AL[j]||"-"}) ${cut(clean(o.text),80)}`),
     `الإجابة المعتمدة في التطبيق: ${cut(clean(right&&right.text),80)}`,`الإصدار: ${APP.ver}`].join("\n");
