@@ -441,7 +441,7 @@ function cnt(n,w){n=Number(n)||0;const f=ARW[w],s=n.toLocaleString("en");if(n===
 const now=()=>Date.now();
 const qstat=id=>P.qstats[id]||{a:0,o:0};
 const skillOf=l=>{const t=(l.t||"").toLowerCase();const b=(LES[l.id]?.bk?.n||"");if(b.includes("العلوم"))return "العلوم";if(b.includes("الرياضيات"))return "الرياضيات";if(/نحو|الفعل|اسم الفاعل|اسم الآلة|مصدر|همز|تنوين|ألف لينة/.test(t))return "اللغة العربية · قواعد وإملاء";if(/قرائي|قراءة|استماع|تلخيص|شعري|نص/.test(t))return "اللغة العربية · قراءة";if(/كتابي|شفهي|حوار|خبر|إرشاد|عرض/.test(t))return "اللغة العربية · تواصل";return b||"مهارات عامة"};
-const dueKeys=()=>Object.entries(P.review).filter(([,v])=>v&&v.due<=now()).map(([k])=>k);
+const dueKeys=()=>Object.entries(P.review).filter(([k,v])=>P.mist[k]&&v&&v.due<=now()).map(([k])=>k);
 function recordAnswer(t,ok){const st=P.qstats[t.id]||{a:0,o:0};st.a++;if(ok)st.o++;P.qstats[t.id]=st;const key=t.key||t.id;const old=P.review[key]||{interval:0,clears:0};if(!ok){P.mist[key]=now();P.review[key]={due:now()+86400000,interval:1,last:"wrong",clears:0};return}if(P.mist[key]&&(Q.mode!=="review"||(old.last==="ok"&&old.due>now())))return;const clears=(old.clears||0)+1;P.review[key]={due:now()+86400000,interval:1,last:"ok",clears};if(P.mist[key]&&clears>=2)delete P.mist[key];}
 function qExplanation(t){return typeof t.explanation==="string"?t.explanation.trim():""}
 /* شرح محسوب لأسئلة الحساب المباشرة؛ يُعرض فقط إذا طابق الإجابة المعتمدة */
@@ -474,7 +474,7 @@ function feedbackHelp(t,ok){
   if(!ok){const tip=(LES[t.lid]&&LES[t.lid].ls&&LES[t.lid].ls.tip)||"";if(tip)return {title:"فكّر في المهارة",text:escQ(tip)+" أعد قراءة السؤال، وحدّد المطلوب، ثم قارن كل خيار بهذه الفكرة. إذا لم يتضح السبب، اطلب المساعدة من معلّمك أو أحد أفراد أسرتك."};}
   return null;
 }
-function adaptiveIndexes(l){const arr=l.q.map((q,i)=>({i,q,st:qstat(q.id)}));const due=new Set(dueKeys().map(k=>k.split("#")[0]));arr.sort((x,y)=>{const xd=due.has(x.q.id)?0:1,yd=due.has(y.q.id)?0:1;if(xd!==yd)return xd-yd;const xa=x.st.a?x.st.o/x.st.a:-1,ya=y.st.a?y.st.o/y.st.a:-1;return xa-ya||Math.random()-.5});return arr.map(x=>x.i)}
+function adaptiveIndexes(l){const arr=l.q.map((q,i)=>({i,q,st:qstat(q.id)}));const due=new Set(dueKeys());arr.sort((x,y)=>{const xd=due.has(l.id+"#"+x.i)?0:1,yd=due.has(l.id+"#"+y.i)?0:1;if(xd!==yd)return xd-yd;const xa=x.st.a?x.st.o/x.st.a:-1,ya=y.st.a?y.st.o/y.st.a:-1;return xa-ya||Math.random()-.5});return arr.map(x=>x.i)}
 function personalDailyIds(){const all=BOOKS.filter(b=>b.g===(P.grade||GR[0])).flatMap(lessonsOf);const due=new Set(dueKeys());const weak=[];all.forEach(l=>l.q.forEach((q,i)=>{const st=qstat(q.id),key=l.id+"#"+i;if(due.has(key)||(st.a&&st.o/st.a<.7))weak.push([l.id,i])}));const base=weak.length?weak:all.flatMap(l=>l.q.map((_,i)=>[l.id,i]));return sh(base).slice(0,5).map(x=>mkQ(x[0],x[1]))}
 function achievements(){const st=P.stats;return [{id:"first",i:"🌱",n:"أول خطوة",d:"الإجابة عن أول سؤال",ok:st.a>=1},{id:"ten",i:"🎯",n:"عشر إجابات",d:"الإجابة عن 10 أسئلة",ok:st.a>=10},{id:"accurate",i:"🏹",n:"عين الصقر",d:"دقة 80% بعد 20 سؤالًا",ok:st.a>=20&&st.o/st.a>=.8},{id:"streak",i:"🔥",n:"سلسلة مستمرة",d:"التدريب يومين متتاليين",ok:P.streak.n>=2},{id:"review",i:"🧠",n:"مراجعة ذكية",d:"مراجعة سؤال من دفتر الأخطاء",ok:Object.values(P.review).some(x=>x.last==="ok")},{id:"explorer",i:"🗺️",n:"استكشاف المهارات",d:"إكمال 10 محطات",ok:Object.keys(P.stars).length>=10}].map(x=>({...x,unlocked:x.ok}))}
 /* أرقام الكتاب المدرسي: ١٢٣ واتجاه من اليمين إلى اليسار (يمكن التبديل إلى 123 من «تخصيص») */
@@ -760,7 +760,7 @@ function mockSetup(){
     <div class="mock-btns"><button class="go alt" onclick="go(startExam,{bid:'${b.id}',n:15})">قصير · 15 سؤالًا · 15 دقيقة</button>
     <button class="go" onclick="go(startExam,{bid:'${b.id}',n:${EXAM_LEN[g]||30}})">كامل · ${EXAM_LEN[g]||30} سؤالًا · ${EXAM_LEN[g]||30} دقيقة</button></div></div>`).join("")}</div>
   ${P.exams.length?`<h2 style="margin-top:16px">آخر النتائج</h2>${P.exams.slice(-5).reverse().map(x=>`<div class="row"><span><b>${GN[x.g]||""} · ${x.sn}</b><small>${x.d}</small></span><b>${Math.round(x.s/x.n*100)}%</b></div>`).join("")}`:""}
-  <p class="fine" style="margin-top:12px">طول الاختبار الكامل تقريبي للتدريب، وليس رسميًّا. الأسئلة تدريبية أصلية وليست من «نافس».</p>`);
+  <p class="fine" style="margin-top:12px">هذا تدريب تقريبي مستقل وليس محاكاة رسمية؛ عدد الأسئلة والوقت وتوزيع المهارات وطريقة التقييم قد تختلف عن الاختبار الفعلي. الأسئلة أصلية وليست من «نافس»، والنتيجة لا تتنبأ بالنتيجة الرسمية.</p>`);
 }
 function examPick(b,n){
   const ls=lessonsOf(b),reading=ls.filter(l=>LES[l.id].pt.id.endsWith("ar-p3")),rest=ls.filter(l=>!LES[l.id].pt.id.endsWith("ar-p3"));
