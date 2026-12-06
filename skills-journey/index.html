@@ -442,7 +442,7 @@ const now=()=>Date.now();
 const qstat=id=>P.qstats[id]||{a:0,o:0};
 const skillOf=l=>{const t=(l.t||"").toLowerCase();const b=(LES[l.id]?.bk?.n||"");if(b.includes("العلوم"))return "العلوم";if(b.includes("الرياضيات"))return "الرياضيات";if(/نحو|الفعل|اسم الفاعل|اسم الآلة|مصدر|همز|تنوين|ألف لينة/.test(t))return "اللغة العربية · قواعد وإملاء";if(/قرائي|قراءة|استماع|تلخيص|شعري|نص/.test(t))return "اللغة العربية · قراءة";if(/كتابي|شفهي|حوار|خبر|إرشاد|عرض/.test(t))return "اللغة العربية · تواصل";return b||"مهارات عامة"};
 const dueKeys=()=>Object.entries(P.review).filter(([,v])=>v&&v.due<=now()).map(([k])=>k);
-function recordAnswer(t,ok){const st=P.qstats[t.id]||{a:0,o:0};st.a++;if(ok)st.o++;P.qstats[t.id]=st;const key=t.key||t.id;const old=P.review[key]||{interval:0,clears:0};const clears=ok?(old.last==="wrong"?1:(old.clears||0)+1):0;P.review[key]={due:now()+(ok?Math.max(86400000,(old.interval||1)*2*86400000):86400000),interval:ok?Math.min((old.interval||1)*2,30):1,last:ok?"ok":"wrong",clears};if(!ok)P.mist[key]=now();else if(clears>=2)delete P.mist[key];}
+function recordAnswer(t,ok){const st=P.qstats[t.id]||{a:0,o:0};st.a++;if(ok)st.o++;P.qstats[t.id]=st;const key=t.key||t.id;const old=P.review[key]||{interval:0,clears:0};if(!ok){P.mist[key]=now();P.review[key]={due:now()+86400000,interval:1,last:"wrong",clears:0};return}if(P.mist[key]&&(Q.mode!=="review"||(old.last==="ok"&&old.due>now())))return;const clears=(old.clears||0)+1;P.review[key]={due:now()+86400000,interval:1,last:"ok",clears};if(P.mist[key]&&clears>=2)delete P.mist[key];}
 function qExplanation(t){return typeof t.explanation==="string"?t.explanation.trim():""}
 /* شرح محسوب لأسئلة الحساب المباشرة؛ يُعرض فقط إذا طابق الإجابة المعتمدة */
 function mathExplanation(t){
@@ -523,7 +523,7 @@ applySettings();
 let stack=[],cur=null,Q=null,deferred=null;
 function go(fn,...a){if(cur&&cur.fn!==fn)stack.push(cur);else if(cur&&cur.fn===fn&&fn!==about)stack.push(cur);cur={fn,a};fn(...a)}
 function swap(fn,...a){cur={fn,a};fn(...a)}
-function back(){cur=stack.pop()||{fn:home,a:[]};cur.fn(...cur.a)}
+function back(){if(Q&&Q.mode==="exam"&&!Q.done&&document.getElementById("timer")){examQuit();return}cur=stack.pop()||{fn:home,a:[]};cur.fn(...cur.a)}
 function show(h,opt){const m=$("#app");m.innerHTML=gx(h);window.scrollTo(0,0);$("#back").hidden=(cur&&cur.fn===home)||!!(opt&&opt.noBack);$("#info").hidden=!!(opt&&opt.quiz);$("#xpv").textContent=P.xp}
 const isStandalone=()=>{try{return (window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone===true}catch(e){return false}};
 const ua=(typeof navigator!=="undefined"&&navigator.userAgent)||"";
@@ -587,7 +587,7 @@ function home(){
       <div><b>${TOTALQ.toLocaleString("en")}</b><small>سؤالًا تدريبيًّا</small></div>
     </div>
   </section>
-  ${P.stats.a<10?`<section class="card"><h2>🧭 ابدأ بتشخيص سريع</h2><p>10 أسئلة قصيرة تساعدنا على اقتراح المهارات التي تستحق البدء بها. ليس اختبارًا رسميًا ولا يؤثر في تقدّمك.</p><button class="go" onclick="swap(startDiagnostic)">ابدأ التشخيص</button></section>`:""}
+  ${P.stats.a<10?`<section class="card"><h2>🧭 ابدأ بتشخيص سريع</h2><p>اختر صفك لتبدأ 10 أسئلة تدريبية تساعد على اقتراح نقطة بداية. تُحفظ إجاباتك ضمن تقدّمك، وهذا ليس اختبارًا رسميًا.</p>${GR.map(g=>`<button class="go" onclick="P.grade=${g};save();go(startDiagnostic)">${GN[g]}</button>`).join("")}</section>`:""}
   ${P.last&&LES[P.last]?`<button class="hm-continue" onclick="go(lessonIntro,'${P.last}')"><span aria-hidden="true">▶️</span><span><small>متابعة من حيث توقّفت</small><b>${LES[P.last].ls.t}</b><small>${GN[LES[P.last].bk.g]} · ${LES[P.last].bk.n}</small></span><span class="hm-go" aria-hidden="true">‹</span></button>`:""}
   <h2 class="hm-h">أختار صفّي</h2>
   <div class="hm-grades">${GR.map(g=>{const bs=BOOKS.filter(b=>b.g===g);const tot=bs.reduce((a,b)=>a+lessonsOf(b).length*3,0),got=bs.reduce((a,b)=>a+lessonsOf(b).reduce((x,l)=>x+stars(l.id),0),0),p=tot?Math.round(got/tot*100):0,y=GSTY[g]||{n:g,c:"g3"};
@@ -662,8 +662,8 @@ function startCastle(pid){const pt=PRT[pid].pt;const per=Math.max(1,Math.ceil(20
 function daily(){const list=personalDailyIds();startQuiz({mode:"daily",title:"مهمة اليوم الذكية",hints:3,list:list.length?list:pickFrom(BOOKS.flatMap(lessonsOf).map(l=>l.id),5)});}
 function startDiagnostic(){const g=P.grade||GR[0],books=BOOKS.filter(b=>b.g===g),pool=[];books.forEach(b=>lessonsOf(b).forEach(l=>l.q.forEach((_,i)=>pool.push([l.id,i]))));startQuiz({mode:"diagnostic",title:"تشخيص البداية",hints:0,list:sh(pool).slice(0,10).map(x=>mkQ(x[0],x[1]))});}
 function review(){
-  const due=dueKeys();const ks=sh([...new Set([...due,...mist()])]).slice(0,10);
-  if(!ks.length){return swap(home),setTimeout(()=>{},0)}
+  const due=dueKeys();const ks=sh([...new Set([...due,...mist()])].filter(k=>{const v=P.review[k];return !v||v.last!=="ok"||v.due<=now()})).slice(0,10);
+  if(!ks.length){show(`<h1>📒 دفتر الأخطاء</h1><p>لا توجد أسئلة جاهزة للمراجعة الآن. عُد لاحقًا لمراجعة الأسئلة التي أجبت عنها صحيحًا للمرة الأولى.</p><button class="go" onclick="swap(home)">العودة للرئيسية</button>`);return}
   startQuiz({mode:"review",title:"دفتر الأخطاء",hints:3,list:ks.map(k=>{const[id,i]=k.split("#");return mkQ(id,+i)})});
 }
 function step(first){
@@ -707,7 +707,7 @@ function reportQuestion(){
 }
 function ans(k){
   if(Q.ans)return;Q.ans=true;
-  const t=Q.list[Q.i],selected=t.o[k],ok=selected.id===t.c;P.stats.a++;
+  const t=Q.list[Q.i],selected=t.o[k],ok=selected.id===t.c;t.ok=ok;P.stats.a++;
   if(Q.mode==="exam"){t.pick=selected.id;t.ok=ok;if(ok){P.stats.o++;Q.score++;Q.by[t.lid]=(Q.by[t.lid]||0)+1}else P.mist[t.key]=Date.now();recordAnswer(t,ok);save();
     t.o.forEach((o,j)=>{const b=$("#o"+j);b.disabled=true;if(j===k)b.classList.add("picked")});setTimeout(()=>{if(Q.mode==="exam"&&Q.list[Q.i]===t){Q.i++;step()}},350);return}
   if(ok){P.stats.o++;Q.score++;Q.by[t.lid]=(Q.by[t.lid]||0)+1;Q.combo++;Q.best=Math.max(Q.best,Q.combo)}
@@ -779,7 +779,7 @@ function startExam(cfg){
     const left=Q.end-Date.now();if(el)el.textContent="⏱️ "+fmtT(left);if(left<=60000&&el)el.classList.add("low");
     if(left<=0){clearInterval(examTick);examFinish(true)}},1000);
 }
-function examQuit(){if(confirmQuit()){examFinish(true)}}
+function examQuit(){if(confirmQuit()){examFinish(false)}}
 let quitArm=0;function confirmQuit(){const now=Date.now();if(now-quitArm<4000)return true;quitArm=now;toast("اضغطوا «إنهاء الاختبار» مرة أخرى للتأكيد؛ الأسئلة غير المجابة تُحسب خطأ.");return false}
 function examFinish(timeUp){
   clearInterval(examTick);if(!Q||Q.mode!=="exam"||Q.done)return;Q.done=true;
