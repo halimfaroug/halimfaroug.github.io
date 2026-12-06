@@ -462,6 +462,12 @@ function mathExplanation(t){
   const ct=(t.o.find(o=>o.id===t.c)||{}).text;if(ct==null)return "";
   const cv=n(String(ct).replace(/[⁦-⁩]/g,"").trim());if(!Number.isFinite(cv))return "";
   const E=(s)=>L+s+R;
+  let sharing=p.match(/^وُزّع عدد البطاقات\s+(\d+)\s+بالتساوي على\s+(?:(\d+)\s+طلاب|طالبين)\. ما عدد البطاقات التي يأخذها كل طالب؟$/);
+  if(sharing){const total=n(sharing[1]),people=sharing[2]?n(sharing[2]):2;if(people&&total/people===cv)return `نقسم العدد الكلي بالتساوي على عدد الطلاب: ${E(`${total} ÷ ${people} = ${cv}`)} بطاقة لكل طالب. نتحقق بالضرب: ${E(`${cv} × ${people} = ${total}`)} بطاقة.`;}
+  let boxes=p.match(/^في كل صندوق\s+(\d+)\s+كرات، وعدد الصناديق\s+(\d+)\.\s+ما عدد الكرات كلها؟$/);
+  if(boxes){const each=n(boxes[1]),count=n(boxes[2]);if(each*count===cv)return `عدد الكرات في الصندوق الواحد ${each}، وعدد الصناديق ${count}؛ نضرب: ${E(`${each} × ${count} = ${cv}`)} كرة.`;}
+  let meals=p.match(/^يقدّم مطعم\s+(\d+)\s+أنواع من الشطائر و(\d+)\s+أنواع من العصائر\. كم وجبة مختلفة يمكن تكوينها باختيار شطيرة وعصير؟$/);
+  if(meals){const sandwiches=n(meals[1]),drinks=n(meals[2]);if(sandwiches*drinks===cv)return `يمكن اختيار أي واحد من ${drinks} أنواع العصائر مع كل نوع من ${sandwiches} أنواع الشطائر؛ إذن عدد الوجبات ${E(`${sandwiches} × ${drinks} = ${cv}`)}.`;}
   if(p==="كل مربع في الشكل مساحته وحدة مربعة واحدة. ما مساحة الشكل؟"){
     const rows=String(t.ctx||"").split(/<br\s*\/?>/i).map(row=>(row.match(/🟦/g)||[]).length);
     if(rows.length&&rows[0]>0&&rows.every(x=>x===rows[0])&&rows.length*rows[0]===cv)return `نعدّ الصفوف فنجد ${rows.length}، وفي كل صف ${rows[0]} مربعات. المساحة = عدد الصفوف × عدد المربعات في الصف: ${E(`${rows.length} × ${rows[0]} = ${cv}`)} وحدة مربعة.`;
