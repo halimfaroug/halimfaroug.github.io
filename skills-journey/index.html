@@ -679,7 +679,7 @@ function step(first){
   show(`${intro}<div class="prog"><i style="width:${Q.i/Q.list.length*100}%"></i></div>
   <div class="quiz-meta"><span>${Q.title} · سؤال ${Q.i+1} من ${Q.list.length}${Q.combo>=3?` · 🔥 ×${Q.combo}`:""}</span><span class="skill">مهارة: ${LES[t.lid]?.ls.t||"تدريب"}</span></div>
   ${t.ctx?`<div class="plabel">لنقرأ جيدًا:</div><div class="passage"><div${isVoweled(t.ctx)?' class="naskh"':""}>${t.ctx}</div></div>`:""}
-  <div class="card"><div class="q" dir="auto">${t.qhtml||qHtml(t.q)}</div></div>
+  <div class="card"><div class="q" id="question-text" tabindex="-1" dir="auto">${t.qhtml||qHtml(t.q)}</div></div>
   <div class="opts" role="group" aria-label="خيارات الإجابة">${t.o.map((o,k)=>`<button class="opt${Q.mode==="exam"&&t.pick===o.id?" picked":""}" id="o${k}" data-option-id="${o.id}" ${Q.mode==="exam"?`aria-pressed="${t.pick===o.id}"`:""} dir="auto" onclick="ans(${k})"><span class="option-letter" aria-hidden="true">${["أ","ب","ج","د","هـ"][k]||k+1}</span><span${isVoweled(o.text)?' class="naskh"':""}>${o.text}</span></button>`).join("")}</div>
   <div id="ai">${aid}</div><div id="fb" aria-live="polite"></div><div id="toast" aria-live="polite"></div>`,{quiz:true});
 }
@@ -717,7 +717,7 @@ function sendQuestionReport(){
 function ans(k){
   if(Q.ans)return;
   const t=Q.list[Q.i],selected=t.o[k],ok=selected.id===t.c;
-  if(Q.mode==="exam"){t.pick=selected.id;step();return}
+  if(Q.mode==="exam"){t.pick=selected.id;step();const choice=document.getElementById("o"+k);if(choice)choice.focus({preventScroll:true});return}
   Q.ans=true;t.ok=ok;P.stats.a++;
   if(ok){P.stats.o++;Q.score++;Q.by[t.lid]=(Q.by[t.lid]||0)+1;Q.combo++;Q.best=Math.max(Q.best,Q.combo)}
   else{Q.combo=0;P.mist[t.key]=Date.now()}
@@ -789,7 +789,7 @@ function startExam(cfg){
     if(left<=0){clearInterval(examTick);examFinish(true)}},1000);
 }
 function examQuit(){if(confirmQuit()){examFinish(false)}}
-function examGo(i){if(!Q||Q.mode!=="exam"||Q.done||i<0||i>=Q.list.length)return;Q.i=i;step()}
+function examGo(i){if(!Q||Q.mode!=="exam"||Q.done||i<0||i>=Q.list.length)return;Q.i=i;step();const question=document.getElementById("question-text");if(question)question.focus({preventScroll:true})}
 function examMove(delta){examGo(Q.i+delta)}
 let quitArm=0;function confirmQuit(){const now=Date.now();if(now-quitArm<4000)return true;quitArm=now;toast("اضغطوا «إنهاء الاختبار» مرة أخرى للتأكيد؛ الأسئلة غير المجابة تُحسب خطأ.");return false}
 function examFinish(timeUp){
@@ -798,15 +798,15 @@ function examFinish(timeUp){
   const b=BOOKS.find(x=>x.id===Q.bid),n=Q.list.length,s=Q.score,r=n?s/n:0,used=Math.min(Date.now(),Q.end)-Q.start;
   P.exams.push({d:today(),g:b.g,sid:b.sid,sn:b.n,s,n,t:Math.round(used/1000)});P.exams=P.exams.slice(-30);
   const xp=s*10+40;P.xp+=xp;save();if(r>=0.7)burst();
-  const byC={};Q.list.forEach(x=>{const c=LES[x.lid].c;const k=c.id;byC[k]=byC[k]||{n:c.n,a:0,o:0};byC[k].a++;if(x.ok)byC[k].o++});
-  const rows=Object.values(byC).sort((a,b)=>a.o/a.a-b.o/b.a).map(c=>{const p=Math.round(c.o/c.a*100);return `<div class="row"><span><b>${c.n}</b><small>${c.o} من ${c.a}</small><span class="hm-gbar" style="margin-top:4px"><i style="width:${p}%"></i></span></span><b>${p}%</b></div>`}).join("");
+  const byC={};Q.list.filter(x=>x.pick).forEach(x=>{const c=LES[x.lid].c;const k=c.id;byC[k]=byC[k]||{n:c.n,a:0,o:0};byC[k].a++;if(x.ok)byC[k].o++});
+  const rows=Object.values(byC).sort((a,b)=>a.o/a.a-b.o/b.a).map(c=>{const p=Math.round(c.o/c.a*100);return `<div class="row"><span><b>${c.n}</b><small>${c.o} من ${c.a}</small><span class="hm-gbar" style="margin-top:4px"><i style="width:${p}%"></i></span></span><b>${p}%</b></div>`}).join("")||'<p class="muted">لم تتم الإجابة عن أي سؤال، فلا يوجد تحليل للمجالات.</p>';
   const wrong=Q.list.filter(x=>!x.ok);
   const rev=wrong.map((x,i)=>{const c=x.o.find(o=>o.id===x.c),p=x.o.find(o=>o.id===x.pick);return `<details class="card exam-rev"><summary><b>${i+1}.</b> <span dir="auto">${x.qhtml||qHtml(x.q)}</span></summary>${x.ctx?`<div class="passage" style="margin-top:8px"><div>${x.ctx}</div></div>`:""}<p>✅ الصحيح: <b dir="auto">${c?c.text:""}</b></p>${p?`<p>✖️ إجابتي: <span dir="auto">${p.text}</span></p>`:"<p>⏳ لم تتم الإجابة</p>"}${x.explanation?`<p class="fine">${x.explanation}</p>`:""}</details>`}).join("");
   const lvl=Q.list.some(x=>!x.pick)?"اختبار غير مكتمل":r>=0.85?"متقدّم 🌟":r>=0.65?"متمكّن 👍":r>=0.45?"قريب من التمكّن 💪":"يحتاج إلى دعم 🤝";
   show(`${say(r>=0.5?"happy":"sad",`<b>${timeUp&&Q.i<n?"انتهى الوقت! ":""}نتيجة الاختبار التجريبي</b><p>${b.n} · ${GN[b.g]}</p>`)}
   <div class="big-score">${s} / ${n}</div>
   <div class="chips" style="justify-content:center"><span class="chip">${Math.round(r*100)}%</span><span class="chip">المستوى: ${lvl}</span><span class="chip">⏱️ ${fmtT(used)}</span><span class="chip">+${xp} نقطة ⭐</span></div>
-  <h2>النتيجة حسب الوحدة أو الفصل</h2>${rows}
+  <h2>النتيجة حسب الوحدة أو الفصل</h2><p class="fine">يشمل تحليل المجالات الأسئلة المجابة فقط؛ يحتسب المجموع العام الأسئلة غير المجابة ضمن العدد الكلي.</p>${rows}
   ${wrong.length?`<h2 style="margin-top:14px">مراجعة الإجابات (${wrong.length})</h2><p class="fine">أُضيفت الإجابات غير الصحيحة إلى دفتر الأخطاء. تظهر الأسئلة التي لم تُجب عنها هنا أيضًا للمراجعة.</p>${rev}`:`<p class="muted" style="text-align:center">لا أخطاء! أداء رائع 🎉</p>`}
   <aside class="parent"><b>👨‍👩‍👧 للأسرة</b><p>المستوى تقديري للتدريب فقط. الأهم: مراجعة الأخطاء معًا، ثم إعادة الاختبار بعد أسبوع لملاحظة التقدّم.</p></aside>
   <button class="go" onclick="swap(retry)">اختبار جديد بأسئلة مختلفة</button><button class="go alt" onclick="swap(home)">الشاشة الرئيسية</button>`,{noBack:true});
@@ -822,7 +822,7 @@ function familySummary(g){
   return {g,A,O,acc:A?Math.round(O/A*100):0,strong,weak,ex,streak:streakN()};
 }
 function exportProgress(){const blob=new Blob([JSON.stringify({format:"skills-journey-progress",version:1,progress:P},null,2)],{type:"application/json"});const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="رحلة-المهارات-تقدمي.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
-function importProgress(input){const file=input.files&&input.files[0];if(!file)return;if(file.size>2000000){alert("الملف كبير جدًا.");input.value="";return}const reader=new FileReader();reader.onload=()=>{try{const data=JSON.parse(reader.result);if(!data||data.format!=="skills-journey-progress"||data.version!==1||!data.progress||typeof data.progress!=="object"||Array.isArray(data.progress))throw new Error("invalid");if(!confirm("سيحل التقدم الموجود في الملف محل التقدم الحالي على هذا الجهاز. هل تريد المتابعة؟")){input.value="";return}P=normalizeProgress(data.progress);save();applySettings();alert("تم استيراد التقدم بنجاح.");swap(home)}catch(e){alert("تعذّر قراءة الملف. اختر نسخة احتياطية صالحة من رحلة المهارات.");input.value=""}};reader.onerror=()=>{alert("تعذّرت قراءة الملف.");input.value=""};reader.readAsText(file)}
+function importProgress(input){const file=input.files&&input.files[0];if(!file)return;if(file.size>2000000){alert("الملف كبير جدًا.");input.value="";return}const reader=new FileReader();reader.onload=()=>{let restored;try{const data=JSON.parse(reader.result);if(!data||data.format!=="skills-journey-progress"||data.version!==1||!data.progress||typeof data.progress!=="object"||Array.isArray(data.progress))throw new Error("invalid");restored=normalizeProgress(data.progress)}catch(e){alert("تعذّر قراءة الملف. اختر نسخة احتياطية صالحة من رحلة المهارات.");input.value="";return}if(!confirm("سيحل التقدم الموجود في الملف محل التقدم الحالي على هذا الجهاز. هل تريد المتابعة؟")){input.value="";return}try{localStorage.setItem("skj2",JSON.stringify(restored))}catch(e){alert("تعذّر حفظ التقدم على هذا الجهاز. تحقق من إعدادات المتصفح أو المساحة المتاحة.");input.value="";return}P=restored;applySettings();alert("تم استيراد التقدم بنجاح.");swap(home)};reader.onerror=()=>{alert("تعذّرت قراءة الملف.");input.value=""};reader.readAsText(file)}
 function family(){
   const g=P.grade||GR[0],f=familySummary(g);
   const line=c=>`<li><b>${c.n}</b> <small>(${c.b}) · ${Math.round(c.o/c.a*100)}%</small></li>`;
