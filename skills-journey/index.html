@@ -458,11 +458,17 @@ function patternExplanation(t){
 function angleExplanation(t){const p=String(t.q||"").replace(/[⁦-⁩]/g,"").trim(),m=p.match(/^ما نوع الزاوية التي قياسها\s+(\d+)°؟$/);if(!m)return "";const d=Number(m[1]),answer=(t.o.find(o=>o.id===t.c)||{}).text;if(d>0&&d<90&&answer==="حادة")return `قياس الزاوية ${d}° أصغر من 90°، لذلك هي زاوية حادة.`;if(d>90&&d<180&&answer==="منفرجة")return `قياس الزاوية ${d}° أكبر من 90° وأصغر من 180°، لذلك هي زاوية منفرجة.`;return ""}
 /* شرح محسوب لأسئلة الحساب المباشرة؛ يُعرض فقط إذا طابق الإجابة المعتمدة */
 function mathExplanation(t){
-  const L="⁦",R="⁩",n=s=>Number(String(s).replace(/,/g,"")),f=x=>Number.isInteger(x)?String(x):String(+x.toFixed(4));
+  const L="⁦",R="⁩",n=s=>Number(String(s).replace(/[,\s]/g,"")),f=x=>Number.isInteger(x)?String(x):String(+x.toFixed(4));
   const p=String(t.q||"").replace(/[⁦-⁩]/g,"").replace(/-/g,"−").trim();
   const ct=(t.o.find(o=>o.id===t.c)||{}).text;if(ct==null)return "";
   const cv=n(String(ct).replace(/[⁦-⁩]/g,"").trim());if(!Number.isFinite(cv))return "";
   const E=(s)=>L+s+R;
+  let commute=p.match(/^إذا كان\s*(\d+)\s*×\s*(\d+)\s*=\s*(\d+)\s*،\s*فكم ناتج\s*(\d+)\s*×\s*(\d+)\s*؟$/);
+  if(commute){const a=n(commute[1]),b=n(commute[2]),result=n(commute[3]),x=n(commute[4]),y=n(commute[5]);if(a===y&&b===x&&a*b===result&&result===cv)return `تبديل ترتيب العددين في الضرب لا يغيّر الناتج: ${E(`${a} × ${b} = ${x} × ${y} = ${cv}`)}.`;}
+  let subtraction=p.match(/^كم مرة نطرح\s+(\d+)\s+من\s+(\d+)\s+للوصول إلى الصفر؟\s*\(ناتج\s+(\d+)\s*÷\s*(\d+)\)$/);
+  if(subtraction){const sub=n(subtraction[1]),total=n(subtraction[2]),a=n(subtraction[3]),b=n(subtraction[4]);if(sub>0&&a===total&&b===sub&&total/sub===cv)return `القسمة تخبرنا بعدد مرات طرح ${sub} من ${total} للوصول إلى الصفر: ${E(`${total} ÷ ${sub} = ${cv}`)}. نتحقق: ${E(`${cv} × ${sub} = ${total}`)}.`;}
+  let place=p.match(/^ما قيمة الرقم\s+(\d)\s+في العدد\s+([\d\s]+)؟$/);
+  if(place){const digit=place[1],digits=place[2].replace(/\s/g,"");if(digits.indexOf(digit)===digits.lastIndexOf(digit)&&digits.includes(digit)){const value=Number(digit)*Math.pow(10,digits.length-1-digits.indexOf(digit));if(value===cv)return `قيمة الرقم تعتمد على منزلته. إلى يمين الرقم ${digit} عدد من المنازل يساوي ${digits.length-1-digits.indexOf(digit)}؛ لذلك قيمته ${E(String(value))}.`;}}
   let sequence=p.match(/^أكمل نمط الضرب:\s*(\d+)\s*،\s*(\d+)\s*،\s*(\d+)\s*،\s*(\d+)\s*،\s*___$/);
   if(sequence){const values=sequence.slice(1).map(Number),step=values[1]-values[0];if(step>0&&values.every((v,i)=>i===0||v-values[i-1]===step)&&values[3]+step===cv)return `يزيد كل عدد بمقدار ${step}. نضيف ${step} إلى العدد الأخير: ${E(`${values[3]} + ${step} = ${cv}`)}.`;}
   let ratio=p.match(/^في جدول نسب:\s*(\d+)\s+إلى\s+(\d+)\s+يساوي\s+(\d+)\s+إلى\s+___\s*\.\s*ما العدد الناقص؟$/);
