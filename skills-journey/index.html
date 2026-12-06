@@ -456,6 +456,16 @@ function patternExplanation(t){
   return "";
 }
 function angleExplanation(t){const p=String(t.q||"").replace(/[⁦-⁩]/g,"").trim(),m=p.match(/^ما نوع الزاوية التي قياسها\s+(\d+)°؟$/);if(!m)return "";const d=Number(m[1]),answer=(t.o.find(o=>o.id===t.c)||{}).text;if(d>0&&d<90&&answer==="حادة")return `قياس الزاوية ${d}° أصغر من 90°، لذلك هي زاوية حادة.`;if(d>90&&d<180&&answer==="منفرجة")return `قياس الزاوية ${d}° أكبر من 90° وأصغر من 180°، لذلك هي زاوية منفرجة.`;return ""}
+function fractionExplanation(t){
+  const p=String(t.q||"").replace(/[⁦-⁩]/g,"").trim(),correct=String((t.o.find(o=>o.id===t.c)||{}).text||"").replace(/[⁦-⁩]/g,"").trim();
+  const dec=p.match(/^اكتب\s+(\d+)\/(\d+)\s+في صورة كسر عشري:$/);
+  if(dec){const a=Number(dec[1]),b=Number(dec[2]),value=Number(correct);if(b&&correct!==""&&Number.isFinite(value)&&Math.abs(a/b-value)<1e-10)return `لتحويل الكسر إلى عدد عشري، نقسم البسط على المقام: ⁦${a} ÷ ${b} = ${value}⁩.`;}
+  const m=p.match(/^أوجد ناتج\s+(\d+)\/(\d+)\s*([+−])\s*(\d+)\/(\d+)\s+في أبسط صورة:$/);
+  if(!m)return "";const a=Number(m[1]),b=Number(m[2]),c=Number(m[4]),d=Number(m[5]),sign=m[3],num=sign==="+"?a*d+c*b:a*d-c*b,den=b*d;if(!den)return "";
+  const answer=correct.match(/^(?:(\d+)\s+)?(\d+)\/(\d+)$/),whole=correct.match(/^\d+$/);let an,ad;if(answer){ad=Number(answer[3]);an=Number(answer[2])+Number(answer[1]||0)*ad}else if(whole){an=Number(correct);ad=1}else return "";if(!ad||num*ad!==an*den)return "";
+  if(b===d)return `المقامات متساوية؛ ${sign==="+"?"نجمع":"نطرح"} البسطين ونُبقي المقام: ⁦(${a} ${sign} ${c}) / ${b} = ${sign==="+"?a+c:a-c}/${b}⁩. بعد التبسيط: ⁦${correct}⁩.`;
+  return `نوحّد المقامين: ⁦${a}/${b} = ${a*d}/${den}⁩ و⁦${c}/${d} = ${c*b}/${den}⁩. ثم ${sign==="+"?"نجمع":"نطرح"} البسطين: ⁦(${a*d} ${sign} ${c*b})/${den} = ${num}/${den}⁩. بعد التبسيط: ⁦${correct}⁩.`;
+}
 /* شرح محسوب لأسئلة الحساب المباشرة؛ يُعرض فقط إذا طابق الإجابة المعتمدة */
 function mathExplanation(t){
   const L="⁦",R="⁩",n=s=>Number(String(s).replace(/[,\s]/g,"")),f=x=>Number.isInteger(x)?String(x):String(+x.toFixed(4));
@@ -505,6 +515,7 @@ function feedbackHelp(t,ok){
   const m=mathExplanation(t);if(m)return {title:ok?"كيف نحسبها؟":"لماذا؟",text:m};
   const pattern=patternExplanation(t);if(pattern)return {title:"كيف نكتشف النمط؟",text:pattern};
   const angle=angleExplanation(t);if(angle)return {title:"كيف نعرف نوع الزاوية؟",text:angle};
+  const fraction=fractionExplanation(t);if(fraction)return {title:"كيف نحل الكسر؟",text:fraction};
   if(!ok){const tip=(LES[t.lid]&&LES[t.lid].ls&&LES[t.lid].ls.tip)||"";if(tip)return {title:"فكّر في المهارة",text:escQ(tip)+" أعد قراءة السؤال، وحدّد المطلوب، ثم قارن كل خيار بهذه الفكرة. إذا لم يتضح السبب، اطلب المساعدة من معلّمك أو أحد أفراد أسرتك."};}
   return null;
 }
