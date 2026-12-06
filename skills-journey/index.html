@@ -446,6 +446,15 @@ const skillOf=l=>{const t=(l.t||"").toLowerCase();const b=(LES[l.id]?.bk?.n||"")
 const dueKeys=()=>Object.entries(P.review).filter(([k,v])=>P.mist[k]&&v&&v.due<=now()).map(([k])=>k);
 function recordAnswer(t,ok){const st=P.qstats[t.id]||{a:0,o:0};st.a++;if(ok)st.o++;P.qstats[t.id]=st;const key=t.key||t.id;const old=P.review[key]||{interval:0,clears:0};if(!ok){P.mist[key]=now();P.review[key]={due:now()+86400000,interval:1,last:"wrong",clears:0};return}if(P.mist[key]&&(Q.mode!=="review"||(old.last==="ok"&&old.due>now())))return;const clears=(old.clears||0)+1;P.review[key]={due:now()+86400000,interval:1,last:"ok",clears};if(P.mist[key]&&clears>=2)delete P.mist[key];}
 function qExplanation(t){return typeof t.explanation==="string"?t.explanation.trim():""}
+function patternExplanation(t){
+  const match=String(t.q||"").match(/^ما الشكل التالي في النمط؟\s*[⁦-⁩]*\s*([■▲★◆●♥\s]+)___[⁦-⁩]*\s*$/);
+  if(!match)return "";
+  const shapes=match[1].trim().split(/\s+/),answer=(t.o.find(o=>o.id===t.c)||{}).text;
+  for(let size=1;size<=Math.floor(shapes.length/2);size++){
+    const unit=shapes.slice(0,size);if(shapes.every((shape,i)=>shape===unit[i%size])&&unit[shapes.length%size]===answer)return `يتكرر هذا الترتيب: ${unit.join("، ")}. بعد متابعة الترتيب يكون الشكل التالي: ${answer}.`;
+  }
+  return "";
+}
 /* شرح محسوب لأسئلة الحساب المباشرة؛ يُعرض فقط إذا طابق الإجابة المعتمدة */
 function mathExplanation(t){
   const L="⁦",R="⁩",n=s=>Number(String(s).replace(/,/g,"")),f=x=>Number.isInteger(x)?String(x):String(+x.toFixed(4));
@@ -453,6 +462,10 @@ function mathExplanation(t){
   const ct=(t.o.find(o=>o.id===t.c)||{}).text;if(ct==null)return "";
   const cv=n(String(ct).replace(/[⁦-⁩]/g,"").trim());if(!Number.isFinite(cv))return "";
   const E=(s)=>L+s+R;
+  if(p==="كل مربع في الشكل مساحته وحدة مربعة واحدة. ما مساحة الشكل؟"){
+    const rows=String(t.ctx||"").split(/<br\s*\/?>/i).map(row=>(row.match(/🟦/g)||[]).length);
+    if(rows.length&&rows[0]>0&&rows.every(x=>x===rows[0])&&rows.length*rows[0]===cv)return `نعدّ الصفوف فنجد ${rows.length}، وفي كل صف ${rows[0]} مربعات. المساحة = عدد الصفوف × عدد المربعات في الصف: ${E(`${rows.length} × ${rows[0]} = ${cv}`)} وحدة مربعة.`;
+  }
   let word=p.match(/^وُزّع عدد الكتب\s+(\d+)\s+على\s+(\d+)\s+موضوعات بالتساوي\. ما عدد الكتب في كل موضوع؟$/);
   if(word){const a=n(word[1]),b=n(word[2]);if(b&&a/b===cv)return `افهم: لدينا ${a} كتابًا موزعة بالتساوي على ${b} موضوعات. خطّط: نقسم عدد الكتب على عدد الموضوعات. حلّ: ${E(`${a} ÷ ${b} = ${cv}`)}. تحقّق: ${E(`${cv} × ${b} = ${a}`)}.`;}
   let m=p.match(/^(?:ما )?(?:ناتج|احسب|أوجد ناتج)\s*:?\s*(\d[\d,]*)\s*([×÷−+])\s*(\d[\d,]*)\s*(?:=\s*(?:\?|؟|_+|…)?)?\s*(?:هو)?\s*[:؟?]?\s*$/);
@@ -473,6 +486,7 @@ function mathExplanation(t){
 function feedbackHelp(t,ok){
   const own=qExplanation(t);if(own)return {title:ok?"شرح الإجابة":"لماذا؟",text:own};
   const m=mathExplanation(t);if(m)return {title:ok?"كيف نحسبها؟":"لماذا؟",text:m};
+  const pattern=patternExplanation(t);if(pattern)return {title:"كيف نكتشف النمط؟",text:pattern};
   if(!ok){const tip=(LES[t.lid]&&LES[t.lid].ls&&LES[t.lid].ls.tip)||"";if(tip)return {title:"فكّر في المهارة",text:escQ(tip)+" أعد قراءة السؤال، وحدّد المطلوب، ثم قارن كل خيار بهذه الفكرة. إذا لم يتضح السبب، اطلب المساعدة من معلّمك أو أحد أفراد أسرتك."};}
   return null;
 }

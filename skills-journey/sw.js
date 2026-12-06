@@ -1,4 +1,4 @@
-const CACHE = 'skills-journey-clean-v51';
+const CACHE = 'skills-journey-clean-v52';
 const CORE = [
   './',
   './manifest.webmanifest',
