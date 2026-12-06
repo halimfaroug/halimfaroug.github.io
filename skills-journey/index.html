@@ -455,6 +455,7 @@ function patternExplanation(t){
   }
   return "";
 }
+function angleExplanation(t){const p=String(t.q||"").replace(/[⁦-⁩]/g,"").trim(),m=p.match(/^ما نوع الزاوية التي قياسها\s+(\d+)°؟$/);if(!m)return "";const d=Number(m[1]),answer=(t.o.find(o=>o.id===t.c)||{}).text;if(d>0&&d<90&&answer==="حادة")return `قياس الزاوية ${d}° أصغر من 90°، لذلك هي زاوية حادة.`;if(d>90&&d<180&&answer==="منفرجة")return `قياس الزاوية ${d}° أكبر من 90° وأصغر من 180°، لذلك هي زاوية منفرجة.`;return ""}
 /* شرح محسوب لأسئلة الحساب المباشرة؛ يُعرض فقط إذا طابق الإجابة المعتمدة */
 function mathExplanation(t){
   const L="⁦",R="⁩",n=s=>Number(String(s).replace(/,/g,"")),f=x=>Number.isInteger(x)?String(x):String(+x.toFixed(4));
@@ -462,6 +463,10 @@ function mathExplanation(t){
   const ct=(t.o.find(o=>o.id===t.c)||{}).text;if(ct==null)return "";
   const cv=n(String(ct).replace(/[⁦-⁩]/g,"").trim());if(!Number.isFinite(cv))return "";
   const E=(s)=>L+s+R;
+  let sequence=p.match(/^أكمل نمط الضرب:\s*(\d+)\s*،\s*(\d+)\s*،\s*(\d+)\s*،\s*(\d+)\s*،\s*___$/);
+  if(sequence){const values=sequence.slice(1).map(Number),step=values[1]-values[0];if(step>0&&values.every((v,i)=>i===0||v-values[i-1]===step)&&values[3]+step===cv)return `يزيد كل عدد بمقدار ${step}. نضيف ${step} إلى العدد الأخير: ${E(`${values[3]} + ${step} = ${cv}`)}.`;}
+  let ratio=p.match(/^في جدول نسب:\s*(\d+)\s+إلى\s+(\d+)\s+يساوي\s+(\d+)\s+إلى\s+___\s*\.\s*ما العدد الناقص؟$/);
+  if(ratio){const a=n(ratio[1]),b=n(ratio[2]),c=n(ratio[3]),factor=c/a;if(a&&Number.isInteger(factor)&&factor>0&&b*factor===cv)return `انتقلنا من ${a} إلى ${c} بالضرب في ${factor}. للحفاظ على النسبة نضرب العدد الآخر في العامل نفسه: ${E(`${b} × ${factor} = ${cv}`)}.`;}
   let sharing=p.match(/^وُزّع عدد البطاقات\s+(\d+)\s+بالتساوي على\s+(?:(\d+)\s+طلاب|طالبين)\. ما عدد البطاقات التي يأخذها كل طالب؟$/);
   if(sharing){const total=n(sharing[1]),people=sharing[2]?n(sharing[2]):2;if(people&&total/people===cv)return `نقسم العدد الكلي بالتساوي على عدد الطلاب: ${E(`${total} ÷ ${people} = ${cv}`)} بطاقة لكل طالب. نتحقق بالضرب: ${E(`${cv} × ${people} = ${total}`)} بطاقة.`;}
   let boxes=p.match(/^في كل صندوق\s+(\d+)\s+كرات، وعدد الصناديق\s+(\d+)\.\s+ما عدد الكرات كلها؟$/);
@@ -493,6 +498,7 @@ function feedbackHelp(t,ok){
   const own=qExplanation(t);if(own)return {title:ok?"شرح الإجابة":"لماذا؟",text:own};
   const m=mathExplanation(t);if(m)return {title:ok?"كيف نحسبها؟":"لماذا؟",text:m};
   const pattern=patternExplanation(t);if(pattern)return {title:"كيف نكتشف النمط؟",text:pattern};
+  const angle=angleExplanation(t);if(angle)return {title:"كيف نعرف نوع الزاوية؟",text:angle};
   if(!ok){const tip=(LES[t.lid]&&LES[t.lid].ls&&LES[t.lid].ls.tip)||"";if(tip)return {title:"فكّر في المهارة",text:escQ(tip)+" أعد قراءة السؤال، وحدّد المطلوب، ثم قارن كل خيار بهذه الفكرة. إذا لم يتضح السبب، اطلب المساعدة من معلّمك أو أحد أفراد أسرتك."};}
   return null;
 }
