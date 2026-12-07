@@ -455,7 +455,7 @@ function patternExplanation(t){
   }
   return "";
 }
-function angleExplanation(t){const p=String(t.q||"").replace(/[⁦-⁩]/g,"").trim(),m=p.match(/^ما نوع الزاوية التي قياسها\s+(\d+)°؟$/);if(!m)return "";const d=Number(m[1]),answer=(t.o.find(o=>o.id===t.c)||{}).text;if(d>0&&d<90&&answer==="حادة")return `قياس الزاوية ${d}° أصغر من 90°، لذلك هي زاوية حادة.`;if(d>90&&d<180&&answer==="منفرجة")return `قياس الزاوية ${d}° أكبر من 90° وأصغر من 180°، لذلك هي زاوية منفرجة.`;return ""}
+function angleExplanation(t){const p=String(t.q||"").replace(/[⁦-⁩]/g,"").trim(),answer=String((t.o.find(o=>o.id===t.c)||{}).text||"").replace(/[⁦-⁩]/g,"").trim(),quad=p.match(/^في شكل رباعي قياسات ثلاث زوايا فيه\s+(\d+)°\s*،\s*(\d+)°\s*،\s*(\d+)°\. ما قياس الزاوية الرابعة؟$/);if(quad){const a=Number(quad[1]),b=Number(quad[2]),c=Number(quad[3]),result=360-a-b-c;if(result>0&&answer===result+"°")return `مجموع زوايا الشكل الرباعي 360°. نطرح الزوايا المعطاة: ⁦360 − (${a} + ${b} + ${c}) = ${result}°⁩.`;}const m=p.match(/^ما نوع الزاوية التي قياسها\s+(\d+)°؟$/);if(!m)return "";const d=Number(m[1]);if(d>0&&d<90&&answer==="حادة")return `قياس الزاوية ${d}° أصغر من 90°، لذلك هي زاوية حادة.`;if(d>90&&d<180&&answer==="منفرجة")return `قياس الزاوية ${d}° أكبر من 90° وأصغر من 180°، لذلك هي زاوية منفرجة.`;return ""}
 function fractionExplanation(t){
   const p=String(t.q||"").replace(/[⁦-⁩]/g,"").trim(),correct=String((t.o.find(o=>o.id===t.c)||{}).text||"").replace(/[⁦-⁩]/g,"").trim();
   const dec=p.match(/^اكتب\s+(\d+)\/(\d+)\s+في صورة كسر عشري:$/);
@@ -479,6 +479,10 @@ function mathExplanation(t){
   const ct=(t.o.find(o=>o.id===t.c)||{}).text;if(ct==null)return "";
   const cv=n(String(ct).replace(/[⁦-⁩]/g,"").trim());if(!Number.isFinite(cv))return "";
   const E=(s)=>L+s+R;
+  const parallelogram=p.match(/^ما مساحة متوازي أضلاع طول قاعدته (\d+) سم وارتفاعه (\d+) سم؟ \(بالسنتيمتر المربع\)$/);
+  if(parallelogram){const base=n(parallelogram[1]),height=n(parallelogram[2]);if(base*height===cv)return `مساحة متوازي الأضلاع = طول القاعدة × الارتفاع العمودي: ${E(`${base} × ${height} = ${cv}`)} سم².`;}
+  const triangle=p.match(/^ما مساحة مثلث طول قاعدته (\d+) سم وارتفاعه (\d+) سم؟ \(بالسنتيمتر المربع\)$/);
+  if(triangle){const base=n(triangle[1]),height=n(triangle[2]);if(base*height/2===cv)return `مساحة المثلث = (طول القاعدة × الارتفاع) ÷ 2: ${E(`(${base} × ${height}) ÷ 2 = ${cv}`)} سم².`;}
   const circle=p.match(/^ما محيط دائرة (نصف قطرها|قطرها) (\d+) سم؟ \(استعمل ط ≈ 3\.14\)$/);
   if(circle){const radius=circle[1]==="نصف قطرها",measure=n(circle[2]),diameter=radius?measure*2:measure,result=diameter*3.14;if(Math.abs(result-cv)<1e-9)return `${radius?`القطر ضعف نصف القطر: ${E(`${measure} × 2 = ${diameter}`)} سم. `:""}محيط الدائرة = ط × القطر: ${E(`3.14 × ${diameter} = ${cv}`)} سم.`;}
   const stat=p.match(/^ما (الوسيط|المنوال) للبيانات\s+([\d\s،]+)؟$/);
