@@ -877,6 +877,7 @@ function retry(){const m=Q.mode,id=Q.id;if(m==="exam")return startExam(Q.cfg);({
 const fmtT=ms=>{ms=Math.max(0,ms);const m=Math.floor(ms/60000),x=Math.floor(ms%60000/1000);return m+":"+String(x).padStart(2,"0")};
 const EXAM_LEN={3:30,6:55};
 let examTick=null;
+function examCompletionLabel(x){return x.complete===true?"مكتمل":x.complete===false?"غير مكتمل":"حالة الإكمال غير مسجلة"}
 function mockSetup(){
   const g=P.grade||GR[0];
   const subs=BOOKS.filter(b=>b.g===g);
@@ -886,7 +887,7 @@ function mockSetup(){
   <div class="hm-grades">${subs.map(b=>`<div class="mock-card"><b>${b.e||""} ${b.n}</b>
     <div class="mock-btns"><button class="go alt" onclick="go(startExam,{bid:'${b.id}',n:15})">قصير · 15 سؤالًا · 15 دقيقة</button>
     <button class="go" onclick="go(startExam,{bid:'${b.id}',n:${EXAM_LEN[g]||30}})">كامل · ${EXAM_LEN[g]||30} سؤالًا · ${EXAM_LEN[g]||30} دقيقة</button></div></div>`).join("")}</div>
-  ${P.exams.length?`<h2 style="margin-top:16px">آخر النتائج</h2>${P.exams.slice(-5).reverse().map(x=>`<div class="row"><span><b>${GN[x.g]||""} · ${x.sn}</b><small>${x.d}</small></span><b>${Math.round(x.s/x.n*100)}%</b></div>`).join("")}`:""}
+  ${P.exams.length?`<h2 style="margin-top:16px">آخر النتائج</h2>${P.exams.slice(-5).reverse().map(x=>`<div class="row"><span><b>${GN[x.g]||""} · ${x.sn}</b><small>${x.d} · ${examCompletionLabel(x)}</small></span><b>${Math.round(x.s/x.n*100)}%</b></div>`).join("")}`:""}
   <p class="fine" style="margin-top:12px">هذا تدريب تقريبي مستقل وليس محاكاة رسمية؛ عدد الأسئلة والوقت وتوزيع المهارات وطريقة التقييم قد تختلف عن الاختبار الفعلي. الأسئلة أصلية وليست من «نافس»، والنتيجة لا تتنبأ بالنتيجة الرسمية. يمكنك التنقل بين الأسئلة وتغيير الإجابة ووضع علامة للمراجعة قبل إنهاء الاختبار.</p>`);
 }
 function examPick(b,n){
@@ -917,7 +918,7 @@ function examFinish(timeUp){
   clearInterval(examTick);if(!Q||Q.mode!=="exam"||Q.done)return;Q.done=true;
   Q.score=0;Q.by={};Q.list.forEach(t=>{if(!t.pick)return;t.ok=t.pick===t.c;P.stats.a++;if(t.ok){P.stats.o++;Q.score++;Q.by[t.lid]=(Q.by[t.lid]||0)+1}recordAnswer(t,t.ok)});
   const b=BOOKS.find(x=>x.id===Q.bid),n=Q.list.length,s=Q.score,r=n?s/n:0,used=Math.min(Date.now(),Q.end)-Q.start;
-  P.exams.push({d:today(),g:b.g,sid:b.sid,sn:b.n,s,n,t:Math.round(used/1000)});P.exams=P.exams.slice(-30);
+  P.exams.push({d:today(),g:b.g,sid:b.sid,sn:b.n,s,n,answered:Q.list.filter(x=>x.pick).length,complete:Q.list.every(x=>x.pick),t:Math.round(used/1000)});P.exams=P.exams.slice(-30);
   const xp=s*10+40;P.xp+=xp;save();if(r>=0.7)burst();
   const byC={};Q.list.filter(x=>x.pick).forEach(x=>{const c=LES[x.lid].c;const k=c.id;byC[k]=byC[k]||{n:c.n,a:0,o:0};byC[k].a++;if(x.ok)byC[k].o++});
   const rows=Object.values(byC).sort((a,b)=>a.o/a.a-b.o/b.a).map(c=>{const p=Math.round(c.o/c.a*100);return `<div class="row"><span><b>${c.n}</b><small>${c.o} من ${c.a}</small><span class="hm-gbar" style="margin-top:4px"><i style="width:${p}%"></i></span></span><b>${p}%</b></div>`}).join("")||'<p class="muted">لم تتم الإجابة عن أي سؤال، فلا يوجد تحليل للمجالات.</p>';
@@ -951,7 +952,7 @@ function importProgress(input){const file=input.files&&input.files[0];if(!file)r
 function family(){
   const g=P.grade||GR[0],f=familySummary(g);
   const line=c=>`<li><b>${c.n}</b> <small>(${c.b}) · ${Math.round(c.o/c.a*100)}%</small></li>`;
-  const latest=f.ex[f.ex.length-1],comparable=latest?f.ex.filter(x=>x.sid===latest.sid&&x.n===latest.n):[];
+  const latest=f.ex[f.ex.length-1],comparable=latest&&latest.complete===true?f.ex.filter(x=>x.complete===true&&x.sid===latest.sid&&x.n===latest.n):[];
   const trend=comparable.length>=2?(()=>{const a=comparable[comparable.length-2],b=comparable[comparable.length-1];const d=Math.round(b.s/b.n*100)-Math.round(a.s/a.n*100);return d>0?`ارتفعت النتيجة ${d} نقطة مئوية بين آخر اختبارين بالمادة والطول نفسيهما؛ تختلف الأسئلة بين المحاولتين.`:d<0?`انخفضت النتيجة ${-d} نقطة مئوية بين آخر اختبارين بالمادة والطول نفسيهما؛ تختلف الأسئلة بين المحاولتين.`:"تساوت النتيجة في آخر اختبارين بالمادة والطول نفسيهما؛ تختلف الأسئلة بين المحاولتين."})():"";
   show(`<h1>👨‍👩‍👧 ملخّص للأسرة</h1>
   <div class="seg" role="group" aria-label="الصف">${GR.map(x=>`<button class="${x===g?"on":""}" onclick="P.grade=${x};save();swap(family)">${GN[x]}</button>`).join("")}</div>
@@ -959,7 +960,7 @@ function family(){
   <div class="card fam"><p class="fam-lead">أُجيب عن <b>${f.A}</b> سؤالًا بدقة <b>${f.acc}%</b>${f.streak?`، مع تدريب ${cnt(f.streak,"يوم")} متتالية`:""}.</p>
   ${f.strong.length?`<h3>💪 نقاط القوة</h3><ul>${f.strong.map(line).join("")}</ul>`:""}
   ${f.weak.length?`<h3>🎯 تحتاج إلى تدريب</h3><ul>${f.weak.map(line).join("")}</ul>`:`<p>لا توجد مهارة ضعيفة واضحة حتى الآن 👏</p>`}
-  ${f.ex.length?`<h3>📝 الاختبارات التجريبية</h3><p>آخر نتيجة: ${f.ex[f.ex.length-1].sn} ${Math.round(f.ex[f.ex.length-1].s/f.ex[f.ex.length-1].n*100)}%. ${trend}</p>`:""}
+  ${f.ex.length?`<h3>📝 الاختبارات التجريبية</h3><p>آخر نتيجة: ${f.ex[f.ex.length-1].sn} ${Math.round(f.ex[f.ex.length-1].s/f.ex[f.ex.length-1].n*100)}% (${examCompletionLabel(latest)}). ${trend}</p>`:""}
   </div>`}
   <div class="card"><h3>✅ ما ننصح به</h3><ul><li>تدريب 15 دقيقة يوميًّا، خمسة أيام في الأسبوع.</li><li>${f.weak.length?`البدء بـ«${f.weak[0].n}» من خلال «مهمة اليوم».`:"إكمال المحطات التالية في الرحلة."}</li><li>مراجعة «دفتر الأخطاء» معًا مرة في الأسبوع، واختبار تجريبي كل أسبوعين.</li></ul></div>
   <button class="go alt" onclick="window.print()">🖨️ طباعة الملخّص</button>
