@@ -460,9 +460,11 @@ function fractionExplanation(t){
   const p=String(t.q||"").replace(/[⁦-⁩]/g,"").trim(),correct=String((t.o.find(o=>o.id===t.c)||{}).text||"").replace(/[⁦-⁩]/g,"").trim();
   const dec=p.match(/^اكتب\s+(\d+)\/(\d+)\s+في صورة كسر عشري:$/);
   if(dec){const a=Number(dec[1]),b=Number(dec[2]),value=Number(correct);if(b&&correct!==""&&Number.isFinite(value)&&Math.abs(a/b-value)<1e-10)return `لتحويل الكسر إلى عدد عشري، نقسم البسط على المقام: ⁦${a} ÷ ${b} = ${value}⁩.`;}
-  const m=p.match(/^أوجد ناتج\s+(\d+)\/(\d+)\s*([+−])\s*(\d+)\/(\d+)\s+في أبسط صورة:$/);
-  if(!m)return "";const a=Number(m[1]),b=Number(m[2]),c=Number(m[4]),d=Number(m[5]),sign=m[3],num=sign==="+"?a*d+c*b:a*d-c*b,den=b*d;if(!den)return "";
+  const m=p.match(/^أوجد ناتج\s+(\d+)\/(\d+)\s*([+−×÷])\s*(\d+)\/(\d+)\s+في أبسط صورة:$/);
+  if(!m)return "";const a=Number(m[1]),b=Number(m[2]),c=Number(m[4]),d=Number(m[5]),sign=m[3],num=sign==="+"?a*d+c*b:sign==="−"?a*d-c*b:sign==="×"?a*c:a*d,den=sign==="÷"?b*c:b*d;if(!b||!d||!den)return "";
   const answer=correct.match(/^(?:(\d+)\s+)?(\d+)\/(\d+)$/),whole=correct.match(/^\d+$/);let an,ad;if(answer){ad=Number(answer[3]);an=Number(answer[2])+Number(answer[1]||0)*ad}else if(whole){an=Number(correct);ad=1}else return "";if(!ad||num*ad!==an*den)return "";
+  if(sign==="×")return `نضرب البسطين معًا والمقامين معًا: ⁦(${a} × ${c}) / (${b} × ${d}) = ${num}/${den}⁩. بعد التبسيط: ⁦${correct}⁩.`;
+  if(sign==="÷")return `نحوّل القسمة إلى ضرب في مقلوب الكسر الثاني: ⁦${a}/${b} × ${d}/${c} = ${num}/${den}⁩. بعد التبسيط: ⁦${correct}⁩.`;
   if(b===d)return `المقامات متساوية؛ ${sign==="+"?"نجمع":"نطرح"} البسطين ونُبقي المقام: ⁦(${a} ${sign} ${c}) / ${b} = ${sign==="+"?a+c:a-c}/${b}⁩. بعد التبسيط: ⁦${correct}⁩.`;
   return `نوحّد المقامين: ⁦${a}/${b} = ${a*d}/${den}⁩ و⁦${c}/${d} = ${c*b}/${den}⁩. ثم ${sign==="+"?"نجمع":"نطرح"} البسطين: ⁦(${a*d} ${sign} ${c*b})/${den} = ${num}/${den}⁩. بعد التبسيط: ⁦${correct}⁩.`;
 }
@@ -479,6 +481,8 @@ function mathExplanation(t){
   if(subtraction){const sub=n(subtraction[1]),total=n(subtraction[2]),a=n(subtraction[3]),b=n(subtraction[4]);if(sub>0&&a===total&&b===sub&&total/sub===cv)return `القسمة تخبرنا بعدد مرات طرح ${sub} من ${total} للوصول إلى الصفر: ${E(`${total} ÷ ${sub} = ${cv}`)}. نتحقق: ${E(`${cv} × ${sub} = ${total}`)}.`;}
   let place=p.match(/^ما قيمة الرقم\s+(\d)\s+في العدد\s+([\d\s]+)؟$/);
   if(place){const digit=place[1],digits=place[2].replace(/\s/g,"");if(digits.indexOf(digit)===digits.lastIndexOf(digit)&&digits.includes(digit)){const value=Number(digit)*Math.pow(10,digits.length-1-digits.indexOf(digit));if(value===cv)return `قيمة الرقم تعتمد على منزلته. إلى يمين الرقم ${digit} عدد من المنازل يساوي ${digits.length-1-digits.indexOf(digit)}؛ لذلك قيمته ${E(String(value))}.`;}}
+  let decimalPlace=p.match(/^ما قيمة الرقم\s+(\d)\s+في العدد\s+(\d+\.\d+)؟$/);
+  if(decimalPlace){const digit=decimalPlace[1],number=decimalPlace[2],parts=number.split("."),digits=parts.join(""),i=digits.indexOf(digit);if(i>=0&&i===digits.lastIndexOf(digit)){const power=parts[0].length-i-1,value=Number(digit)*Math.pow(10,power),where=power<0?`ترتيبه ${-power} عند العد من الفاصلة إلى اليمين`:`يقع في جزء الأعداد الكلية`;if(Math.abs(value-cv)<1e-10)return `الرقم ${digit} في العدد ${E(number)} ${where}؛ نضرب الرقم في قيمة منزلته لنحصل على ${E(String(cv))}.`;}}
   let sequence=p.match(/^أكمل نمط الضرب:\s*(\d+)\s*،\s*(\d+)\s*،\s*(\d+)\s*،\s*(\d+)\s*،\s*___$/);
   if(sequence){const values=sequence.slice(1).map(Number),step=values[1]-values[0];if(step>0&&values.every((v,i)=>i===0||v-values[i-1]===step)&&values[3]+step===cv)return `يزيد كل عدد بمقدار ${step}. نضيف ${step} إلى العدد الأخير: ${E(`${values[3]} + ${step} = ${cv}`)}.`;}
   let ratio=p.match(/^في جدول نسب:\s*(\d+)\s+إلى\s+(\d+)\s+يساوي\s+(\d+)\s+إلى\s+___\s*\.\s*ما العدد الناقص؟$/);
@@ -487,6 +491,8 @@ function mathExplanation(t){
   if(sharing){const total=n(sharing[1]),people=sharing[2]?n(sharing[2]):2;if(people&&total/people===cv)return `نقسم العدد الكلي بالتساوي على عدد الطلاب: ${E(`${total} ÷ ${people} = ${cv}`)} بطاقة لكل طالب. نتحقق بالضرب: ${E(`${cv} × ${people} = ${total}`)} بطاقة.`;}
   let boxes=p.match(/^في كل صندوق\s+(\d+)\s+كرات، وعدد الصناديق\s+(\d+)\.\s+ما عدد الكرات كلها؟$/);
   if(boxes){const each=n(boxes[1]),count=n(boxes[2]);if(each*count===cv)return `عدد الكرات في الصندوق الواحد ${each}، وعدد الصناديق ${count}؛ نضرب: ${E(`${each} × ${count} = ${cv}`)} كرة.`;}
+  let packed=p.match(/^يوضع في كل صندوق\s+(\d+)\s+من العناصر نفسها، وعدد العناصر كلها\s+(\d+)\. ما عدد الصناديق اللازمة؟$/);
+  if(packed){const each=n(packed[1]),total=n(packed[2]);if(each&&total/each===cv)return `نقسم العدد الكلي للعناصر على عدد العناصر في الصندوق الواحد: ${E(`${total} ÷ ${each} = ${cv}`)} صناديق. نتحقق: ${E(`${cv} × ${each} = ${total}`)}.`;}
   let meals=p.match(/^يقدّم مطعم\s+(\d+)\s+أنواع من الشطائر و(\d+)\s+أنواع من العصائر\. كم وجبة مختلفة يمكن تكوينها باختيار شطيرة وعصير؟$/);
   if(meals){const sandwiches=n(meals[1]),drinks=n(meals[2]);if(sandwiches*drinks===cv)return `يمكن اختيار أي واحد من ${drinks} أنواع العصائر مع كل نوع من ${sandwiches} أنواع الشطائر؛ إذن عدد الوجبات ${E(`${sandwiches} × ${drinks} = ${cv}`)}.`;}
   if(p==="كل مربع في الشكل مساحته وحدة مربعة واحدة. ما مساحة الشكل؟"){
