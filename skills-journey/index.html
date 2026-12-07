@@ -962,7 +962,7 @@ function family(){
   ${f.weak.length?`<h3>🎯 تحتاج إلى تدريب</h3><ul>${f.weak.map(line).join("")}</ul>`:`<p>لا توجد مهارة ضعيفة واضحة حتى الآن 👏</p>`}
   ${f.ex.length?`<h3>📝 الاختبارات التجريبية</h3><p>آخر نتيجة: ${f.ex[f.ex.length-1].sn} ${Math.round(f.ex[f.ex.length-1].s/f.ex[f.ex.length-1].n*100)}% (${examCompletionLabel(latest)}). ${trend}</p>`:""}
   </div>`}
-  <div class="card"><h3>✅ ما ننصح به</h3><ul><li>تدريب 15 دقيقة يوميًّا، خمسة أيام في الأسبوع.</li><li>${f.weak.length?`البدء بـ«${f.weak[0].n}» من خلال «مهمة اليوم».`:"إكمال المحطات التالية في الرحلة."}</li><li>مراجعة «دفتر الأخطاء» معًا مرة في الأسبوع، واختبار تجريبي كل أسبوعين.</li></ul></div>
+  <div class="card"><h3>✅ ما ننصح به</h3><ul><li>تدريب 15 دقيقة يوميًّا، خمسة أيام في الأسبوع.</li><li>${f.weak.length?`مراجعة دروس «${f.weak[0].n}» من الرحلة. يمكن أيضًا استخدام «مهمة اليوم» للتدريب على أسئلة تحتاج إلى دعم.`:"إكمال المحطات التالية في الرحلة."}</li><li>مراجعة «دفتر الأخطاء» معًا مرة في الأسبوع، واختبار تجريبي كل أسبوعين.</li></ul></div>
   <button class="go alt" onclick="window.print()">🖨️ طباعة الملخّص</button>
   <div class="card"><h2>💾 نسخة من التقدّم</h2><p>يُحفظ التقدّم على هذا الجهاز وقد يُفقد عند مسح بيانات المتصفح أو تغيير الجهاز. احتفظ بنسخة لاستعادتها لاحقًا؛ يحتوي الملف على نتائج التدريب، فاحتفظ به في مكان آمن.</p><button class="go alt" onclick="exportProgress()">تنزيل نسخة احتياطية</button><label for="progress-file">استعادة نسخة احتياطية:</label> <input id="progress-file" type="file" accept="application/json,.json" onchange="importProgress(this)"></div>
   <p class="fine">نتائج طفلك وتقدّمه محفوظة على هذا الجهاز فقط، ولا تُرسل إلى أي جهة.</p>`);
