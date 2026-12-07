@@ -459,6 +459,12 @@ function angleExplanation(t){const p=String(t.q||"").replace(/[⁦-⁩]/g,"").tr
 function proportionExplanation(t){const p=String(t.q||"").replace(/[⁦-⁩]/g,"").trim(),m=p.match(/^هل النسبتان\s+(\d+)\/(\d+)\s+و\s*(\d+)\/(\d+)\s+تشكلان تناسبًا؟$/);if(!m)return "";const [a,b,c,d]=m.slice(1).map(Number),answer=String((t.o.find(o=>o.id===t.c)||{}).text||"").trim();if(!b||!d)return "";const left=a*d,right=b*c,equal=left===right;if(answer!==(equal?"نعم":"لا"))return "";return `نقارن حاصلَي الضرب التبادلي: ⁦${a} × ${d} = ${left}⁩، و⁦${b} × ${c} = ${right}⁩. الناتجان ${equal?"متساويان، إذن النسبتان تشكلان تناسبًا":"غير متساويين، إذن النسبتان لا تشكلان تناسبًا"}.`;}
 function fractionExplanation(t){
   const p=String(t.q||"").replace(/[⁦-⁩]/g,"").trim(),correct=String((t.o.find(o=>o.id===t.c)||{}).text||"").replace(/[⁦-⁩]/g,"").trim();
+  const simplify=p.match(/^اكتب\s+(\d+)\/(\d+)\s+في أبسط صورة:$/),simpleAnswer=correct.match(/^(\d+)\/(\d+)$/);
+  if(simplify&&simpleAnswer){const a=Number(simplify[1]),b=Number(simplify[2]),an=Number(simpleAnswer[1]),ad=Number(simpleAnswer[2]);let x=a,y=b;while(y){const r=x%y;x=y;y=r}if(b&&ad&&x&&an===a/x&&ad===b/x)return `نقسم البسط والمقام على القاسم المشترك الأكبر ${x}: ⁦${a}/${b} = (${a} ÷ ${x})/(${b} ÷ ${x}) = ${correct}⁩.`;}
+  const toMixed=p.match(/^اكتب\s+(\d+)\/(\d+)\s+في صورة عدد كسري:$/),mixedAnswer=correct.match(/^(\d+)\s+(\d+)\/(\d+)$/);
+  if(toMixed&&mixedAnswer){const a=Number(toMixed[1]),b=Number(toMixed[2]),w=Number(mixedAnswer[1]),r=Number(mixedAnswer[2]),d=Number(mixedAnswer[3]);if(b&&d&&a*d===(w*d+r)*b&&w===Math.floor(a/b))return `نقسم ${a} على ${b}: الناتج ${w} والباقي ${a%b}. نكتب الباقي فوق المقام: ⁦${correct}⁩.`;}
+  const parts=p.match(/^ما الكسر الذي يمثل (\d+) من (\d+) أجزاء متساوية؟$/),partAnswer=correct.match(/^(\d+)\/(\d+)$/);
+  if(parts&&partAnswer){const chosen=Number(parts[1]),total=Number(parts[2]),an=Number(partAnswer[1]),ad=Number(partAnswer[2]);if(total>0&&chosen<=total&&ad&&chosen*ad===an*total)return `البسط يمثل الأجزاء المطلوبة (${chosen})، والمقام يمثل جميع الأجزاء المتساوية (${total})؛ إذن الكسر ⁦${correct}⁩.`;}
   const probabilityPercent=p.match(/^احتمال وقوع حدث هو\s+(\d+)\/(\d+)\. ما قيمة هذا الاحتمال كنسبة مئوية؟$/),probabilityAnswer=correct.match(/^(\d+(?:\.\d+)?)%$/);
   if(probabilityPercent&&probabilityAnswer){const a=Number(probabilityPercent[1]),b=Number(probabilityPercent[2]),value=Number(probabilityAnswer[1]);if(b>0&&a<=b&&Math.abs(a/b*100-value)<1e-9)return `نحوّل الاحتمال إلى نسبة مئوية بقسمة البسط على المقام ثم الضرب في 100: ⁦(${a} ÷ ${b}) × 100 = ${value}%⁩.`;}
   const spinner=p.match(/^قرص دوّار مقسّم إلى (\d+) قطاعات متساوية، منها (?:(\d+) قطاعات (زرقاء|حمراء|خضراء)|قطاعان (أزرقان|أخضران))\. إذا أُدير المؤشر مرة واحدة، فما احتمال وقوفه على قطاع (أزرق|أحمر|أخضر)؟$/),spinnerAnswer=correct.match(/^(\d+)\/(\d+)$/);
@@ -488,6 +494,12 @@ function mathExplanation(t){
   const ct=(t.o.find(o=>o.id===t.c)||{}).text;if(ct==null)return "";
   const cv=n(String(ct).replace(/[⁦-⁩]/g,"").trim());if(!Number.isFinite(cv))return "";
   const E=(s)=>L+s+R;
+  const unit=p.match(/^كم (مليلترًا في (\d+) لترات|جرامًا في (\d+) كيلوجرامات)؟$/);
+  if(unit){const amount=n(unit[2]||unit[3]);if(amount*1000===cv)return `كل ${unit[2]?"لتر يساوي 1000 مليلتر":"كيلوجرام يساوي 1000 جرام"}؛ نضرب: ${E(`${amount} × 1000 = ${cv}`)}.`;}
+  const cubes=p.match(/^طبقة واحدة من المكعبات فيها (\d+) مكعبًا، وعدد الطبقات (\d+)\. كم مكعبًا في المجسم كله؟$/);
+  if(cubes){const each=n(cubes[1]),layers=n(cubes[2]);if(each*layers===cv)return `نضرب عدد المكعبات في الطبقة الواحدة في عدد الطبقات: ${E(`${each} × ${layers} = ${cv}`)} مكعبًا.`;}
+  const squares=p.match(/^إذا كان للمربع الواحد (\d+) رؤوس، فكم رأسًا لـ (\d+) مربعات منفصلة؟$/);
+  if(squares){const each=n(squares[1]),count=n(squares[2]);if(each*count===cv)return `لأن المربعات منفصلة، نضرب عدد الرؤوس في المربع الواحد في عدد المربعات: ${E(`${each} × ${count} = ${cv}`)} رأسًا.`;}
   const rectangle=p.match(/^ما (محيط|مساحة) مستطيل طوله (\d+) سم وعرضه (\d+) سم(?: \(بالسنتيمتر المربع\))?؟$/);
   if(rectangle){const length=n(rectangle[2]),width=n(rectangle[3]);if(rectangle[1]==="محيط"&&2*(length+width)===cv)return `المحيط هو مجموع أطوال الأضلاع الأربعة: ${E(`2 × (${length} + ${width}) = ${cv}`)} سم.`;if(rectangle[1]==="مساحة"&&length*width===cv)return `مساحة المستطيل = الطول × العرض: ${E(`${length} × ${width} = ${cv}`)} سم².`;}
   const fence=p.match(/^سياج مستقيم طوله (\d+) م تُوضع فيه أعمدة كل (\d+) م، ويبدأ بعمود وينتهي بعمود\. كم عمودًا نحتاج؟$/);
