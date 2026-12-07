@@ -1018,7 +1018,9 @@ function dlUpdate(){
     b.setAttribute("aria-label","طريقة إضافة التطبيق إلى الشاشة الرئيسية");
     return;
   }
-  b.hidden=true;
+  b.hidden=false;
+  b.innerHTML="📲 <span>طريقة التثبيت</span>";
+  b.setAttribute("aria-label","طريقة تثبيت التطبيق على الجهاز");
 }
 function quickInstall(){
   if(deferred){deferred.prompt();deferred.userChoice.then(r=>{if(r&&r.outcome==="accepted")toast("جارٍ تحميل التطبيق… 🎉")}).finally(()=>{deferred=null;dlUpdate()});return}
@@ -1028,7 +1030,8 @@ function install(){
   if(isStandalone())return show(`${say("happy","التطبيق مثبّت على جهازك بالفعل 🎉")}<button class="go" onclick="swap(home)">بدء الرحلة</button>`);
   const ios=`<div class="card"><h2>🍎 آيفون وآيباد</h2><ol class="steps"><li>افتحوا رابط التطبيق في متصفح <b>Safari</b>.</li><li>اضغطوا زر المشاركة ${SHARE} في أسفل الشاشة.</li><li>مرّروا للأسفل واختاروا <b>«إضافة إلى الشاشة الرئيسية»</b>.</li><li>اضغطوا <b>«إضافة»</b>، فيظهر رمز التطبيق على شاشتك.</li></ol></div>`;
   const and=`<div class="card"><h2>🤖 أندرويد</h2>${deferred?`<button class="go" onclick="doInstall()">📲 تثبيت التطبيق الآن</button><p class="muted" style="text-align:center">أو اتبعوا الخطوات:</p>`:""}<ol class="steps"><li>افتحوا رابط التطبيق في متصفح <b>Chrome</b>.</li><li>اضغطوا زر القائمة <b>⋮</b> في أعلى الشاشة.</li><li>اختاروا <b>«تثبيت التطبيق»</b> أو <b>«إضافة إلى الشاشة الرئيسية»</b>.</li><li>اضغطوا <b>«تثبيت»</b>، فيظهر الرمز على شاشتك.</li></ol></div>`;
-  show(`<div class="inst-head"><img class="appicon" src="${ICON}" alt="رمز التطبيق"><div><h1>تحميل التطبيق على الجهاز</h1><p class="muted">بعد التثبيت يفتح مثل أي تطبيق، ويعمل بدون إنترنت.</p></div></div>${isIOS()?ios+and:and+ios}<button class="go alt" onclick="back()">رجوع</button>`);
+  const desktop=`<div class="card"><h2>💻 الكمبيوتر</h2><p>افتح التطبيق في Chrome أو Edge، ثم ابحث عن زر تثبيت التطبيق في شريط العنوان أو قائمة المتصفح. قد تختلف الخطوات حسب المتصفح.</p></div>`;
+  show(`<div class="inst-head"><img class="appicon" src="${ICON}" alt="رمز التطبيق"><div><h1>تحميل التطبيق على الجهاز</h1><p class="muted">بعد التثبيت يفتح مثل أي تطبيق. تتوفر الرحلة دون إنترنت بعد اكتمال حفظ ملفاتها على الجهاز.</p></div></div>${isIOS()?ios+and:and+ios}${desktop}<button class="go alt" onclick="back()">رجوع</button>`);
 }
 
 /* ======================== عن التطبيق ======================== */
