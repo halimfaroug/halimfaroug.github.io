@@ -458,6 +458,10 @@ function patternExplanation(t){
 function angleExplanation(t){const p=String(t.q||"").replace(/[⁦-⁩]/g,"").trim(),answer=String((t.o.find(o=>o.id===t.c)||{}).text||"").replace(/[⁦-⁩]/g,"").trim(),quad=p.match(/^في شكل رباعي قياسات ثلاث زوايا فيه\s+(\d+)°\s*،\s*(\d+)°\s*،\s*(\d+)°\. ما قياس الزاوية الرابعة؟$/);if(quad){const a=Number(quad[1]),b=Number(quad[2]),c=Number(quad[3]),result=360-a-b-c;if(result>0&&answer===result+"°")return `مجموع زوايا الشكل الرباعي 360°. نطرح الزوايا المعطاة: ⁦360 − (${a} + ${b} + ${c}) = ${result}°⁩.`;}const m=p.match(/^ما نوع الزاوية التي قياسها\s+(\d+)°؟$/);if(!m)return "";const d=Number(m[1]);if(d>0&&d<90&&answer==="حادة")return `قياس الزاوية ${d}° أصغر من 90°، لذلك هي زاوية حادة.`;if(d>90&&d<180&&answer==="منفرجة")return `قياس الزاوية ${d}° أكبر من 90° وأصغر من 180°، لذلك هي زاوية منفرجة.`;return ""}
 function fractionExplanation(t){
   const p=String(t.q||"").replace(/[⁦-⁩]/g,"").trim(),correct=String((t.o.find(o=>o.id===t.c)||{}).text||"").replace(/[⁦-⁩]/g,"").trim();
+  const probabilityPercent=p.match(/^احتمال وقوع حدث هو\s+(\d+)\/(\d+)\. ما قيمة هذا الاحتمال كنسبة مئوية؟$/),probabilityAnswer=correct.match(/^(\d+(?:\.\d+)?)%$/);
+  if(probabilityPercent&&probabilityAnswer){const a=Number(probabilityPercent[1]),b=Number(probabilityPercent[2]),value=Number(probabilityAnswer[1]);if(b>0&&a<=b&&Math.abs(a/b*100-value)<1e-9)return `نحوّل الاحتمال إلى نسبة مئوية بقسمة البسط على المقام ثم الضرب في 100: ⁦(${a} ÷ ${b}) × 100 = ${value}%⁩.`;}
+  const spinner=p.match(/^قرص دوّار مقسّم إلى (\d+) قطاعات متساوية، منها (?:(\d+) قطاعات (زرقاء|حمراء|خضراء)|قطاعان (أزرقان|أخضران))\. إذا أُدير المؤشر مرة واحدة، فما احتمال وقوفه على قطاع (أزرق|أحمر|أخضر)؟$/),spinnerAnswer=correct.match(/^(\d+)\/(\d+)$/);
+  if(spinner&&spinnerAnswer){const total=Number(spinner[1]),favorable=spinner[2]?Number(spinner[2]):2,color=spinner[3]||spinner[4],expected={"زرقاء":"أزرق","حمراء":"أحمر","خضراء":"أخضر","أزرقان":"أزرق","أخضران":"أخضر"}[color],an=Number(spinnerAnswer[1]),ad=Number(spinnerAnswer[2]);if(expected===spinner[5]&&total>=favorable&&ad&&favorable*ad===an*total)return `الاحتمال = عدد القطاعات المطلوبة ÷ عدد القطاعات المتساوية: ⁦${favorable}/${total}⁩، ويساوي بعد التبسيط ⁦${correct}⁩.`;}
   const percent=p.match(/^اكتب\s+(\d+(?:\.\d+)?)(?:\/(\d+))?\s+في صورة نسبة مئوية:$/),percentAnswer=correct.match(/^(\d+(?:\.\d+)?)%$/);
   if(percent&&percentAnswer){const a=Number(percent[1]),b=percent[2]?Number(percent[2]):1,value=Number(percentAnswer[1]);if(b&&Math.abs(a/b*100-value)<1e-9)return `${percent[2]?`نقسم البسط على المقام ثم نضرب في 100: ⁦(${a} ÷ ${b}) × 100 = ${value}%⁩.`:`نضرب العدد العشري في 100: ⁦${a} × 100 = ${value}%⁩.`}`;}
   const dec=p.match(/^اكتب\s+(\d+)\/(\d+)\s+في صورة كسر عشري:$/);
@@ -483,6 +487,8 @@ function mathExplanation(t){
   const ct=(t.o.find(o=>o.id===t.c)||{}).text;if(ct==null)return "";
   const cv=n(String(ct).replace(/[⁦-⁩]/g,"").trim());if(!Number.isFinite(cv))return "";
   const E=(s)=>L+s+R;
+  const rectangle=p.match(/^ما (محيط|مساحة) مستطيل طوله (\d+) سم وعرضه (\d+) سم(?: \(بالسنتيمتر المربع\))?؟$/);
+  if(rectangle){const length=n(rectangle[2]),width=n(rectangle[3]);if(rectangle[1]==="محيط"&&2*(length+width)===cv)return `المحيط هو مجموع أطوال الأضلاع الأربعة: ${E(`2 × (${length} + ${width}) = ${cv}`)} سم.`;if(rectangle[1]==="مساحة"&&length*width===cv)return `مساحة المستطيل = الطول × العرض: ${E(`${length} × ${width} = ${cv}`)} سم².`;}
   const fence=p.match(/^سياج مستقيم طوله (\d+) م تُوضع فيه أعمدة كل (\d+) م، ويبدأ بعمود وينتهي بعمود\. كم عمودًا نحتاج؟$/);
   if(fence){const length=n(fence[1]),gap=n(fence[2]),intervals=length/gap;if(gap>0&&Number.isInteger(intervals)&&intervals+1===cv)return `عدد المسافات بين الأعمدة: ${E(`${length} ÷ ${gap} = ${intervals}`)}. نضيف عمودًا لأن السياج يبدأ بعمود وينتهي بعمود: ${E(`${intervals} + 1 = ${cv}`)}.`;}
   const parallelogram=p.match(/^ما مساحة متوازي أضلاع طول قاعدته (\d+) سم وارتفاعه (\d+) سم؟ \(بالسنتيمتر المربع\)$/);
@@ -864,6 +870,7 @@ function startExam(cfg){
     if(left<=0){clearInterval(examTick);examFinish(true)}},1000);
 }
 function examQuit(){if(confirmQuit()){examFinish(false)}}
+window.addEventListener("beforeunload",event=>{if(Q&&Q.mode==="exam"&&!Q.done&&document.getElementById("timer")){event.preventDefault();event.returnValue=""}});
 function examGo(i){if(!Q||Q.mode!=="exam"||Q.done||i<0||i>=Q.list.length)return;Q.i=i;step();const question=document.getElementById("question-text");if(question)question.focus({preventScroll:true})}
 function examMove(delta){examGo(Q.i+delta)}
 let quitArm=0;function confirmQuit(){const now=Date.now();if(now-quitArm<4000)return true;quitArm=now;toast("اضغطوا «إنهاء الاختبار» مرة أخرى للتأكيد؛ الأسئلة غير المجابة تُحسب خطأ.");return false}
