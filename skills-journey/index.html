@@ -443,7 +443,7 @@ function cnt(n,w){n=Number(n)||0;const f=ARW[w],s=n.toLocaleString("en");if(n===
 const now=()=>Date.now();
 const qstat=id=>P.qstats[id]||{a:0,o:0};
 const skillOf=l=>{const t=(l.t||"").toLowerCase();const b=(LES[l.id]?.bk?.n||"");if(b.includes("العلوم"))return "العلوم";if(b.includes("الرياضيات"))return "الرياضيات";if(/نحو|الفعل|اسم الفاعل|اسم الآلة|مصدر|همز|تنوين|ألف لينة/.test(t))return "اللغة العربية · قواعد وإملاء";if(/قرائي|قراءة|استماع|تلخيص|شعري|نص/.test(t))return "اللغة العربية · قراءة";if(/كتابي|شفهي|حوار|خبر|إرشاد|عرض/.test(t))return "اللغة العربية · تواصل";return b||"مهارات عامة"};
-const dueKeys=()=>Object.entries(P.review).filter(([k,v])=>P.mist[k]&&v&&v.due<=now()).map(([k])=>k);
+const dueKeys=()=>Object.entries(P.review).filter(([k,v])=>P.mist[k]&&v&&v.due<=now()&&LES[k.split("#")[0]]?.bk.g===P.grade).map(([k])=>k);
 function recordAnswer(t,ok){const st=P.qstats[t.id]||{a:0,o:0};st.a++;if(ok)st.o++;P.qstats[t.id]=st;const key=t.key||t.id;const old=P.review[key]||{interval:0,clears:0};if(!ok){P.mist[key]=now();P.review[key]={due:now()+86400000,interval:1,last:"wrong",clears:0};return}if(P.mist[key]&&(Q.mode!=="review"||(old.last==="ok"&&old.due>now())))return;const clears=(old.clears||0)+1;P.review[key]={due:now()+86400000,interval:1,last:"ok",clears};if(P.mist[key]&&clears>=2)delete P.mist[key];}
 function qExplanation(t){return typeof t.explanation==="string"?t.explanation.trim():""}
 function patternExplanation(t){
@@ -705,6 +705,7 @@ function home(){
   <footer>أسئلة تدريبية أصلية مستوحاة من المهارات العامة للاختبارات الوطنية «نافس» وليست أسئلة رسمية · بدون حساب وبدون إعلانات<br><button class="linkbtn" onclick="go(settings)">⚙️ تخصيص</button> · <button class="linkbtn" onclick="go(about)">عن التطبيق · الخصوصية</button><br><a class="linkbtn" href="../">🏠 كل التطبيقات: رحلات تعليمية</a></footer>`);
 }
 function books(g){
+  P.grade=g;save();
   const bs=BOOKS.filter(b=>b.g===g);
   show(`<div class="muted" style="font-weight:700;margin-bottom:6px">${GN[g]}</div>${say("happy","إلى أين نذهب اليوم؟ لنختر الكتاب:")}
   <div class="hm-grades">${bs.map(b=>{const ls=lessonsOf(b),tot=ls.length*3,got=ls.reduce((a,l)=>a+stars(l.id),0);
@@ -758,9 +759,10 @@ function startChest(cid){const c=CHP[cid].c;startQuiz({mode:"chest",id:cid,title
 function startCastle(pid){const pt=PRT[pid].pt;const per=Math.max(1,Math.ceil(20/lessonsOf(pt).length));let list=[];
   lessonsOf(pt).forEach(l=>{list=list.concat(sh(l.q.map((_,i)=>i)).slice(0,per).map(i=>mkQ(l.id,i)))});
   startQuiz({mode:"castle",id:pid,title:"قلعة "+pt.n,list:sh(list).slice(0,Math.max(20,Math.min(30,list.length)))})}
-function daily(){const list=personalDailyIds();startQuiz({mode:"daily",title:"مهمة اليوم الذكية",hints:3,list:list.length?list:pickFrom(BOOKS.flatMap(lessonsOf).map(l=>l.id),5)});}
+function daily(){if(!P.grade){show(`<h1>🎯 مهمة اليوم</h1><p>اختر صفك لنقترح أسئلة مناسبة لك.</p>${GR.map(g=>`<button class="go" onclick="P.grade=${g};save();swap(daily)">${GN[g]}</button>`).join("")}<button class="go alt" onclick="back()">رجوع</button>`);return}const list=personalDailyIds();startQuiz({mode:"daily",title:"مهمة اليوم الذكية",hints:3,list:list.length?list:pickFrom(BOOKS.filter(b=>b.g===P.grade).flatMap(lessonsOf).map(l=>l.id),5)});}
 function startDiagnostic(){const g=P.grade||GR[0],books=sh(BOOKS.filter(b=>b.g===g)),pools=books.map(b=>sh(lessonsOf(b).flatMap(l=>l.q.map((_,i)=>[l.id,i])))),chosen=[];while(chosen.length<10&&pools.some(p=>p.length))for(const pool of pools){if(pool.length&&chosen.length<10)chosen.push(pool.pop())}startQuiz({mode:"diagnostic",title:"تشخيص البداية",hints:0,list:chosen.map(x=>mkQ(x[0],x[1]))});}
 function review(){
+  if(!P.grade){show(`<h1>📒 دفتر الأخطاء</h1><p>اختر صفك لعرض أسئلة المراجعة الخاصة به.</p>${GR.map(g=>`<button class="go" onclick="P.grade=${g};save();swap(review)">${GN[g]}</button>`).join("")}<button class="go alt" onclick="back()">رجوع</button>`);return}
   const due=dueKeys();const ks=sh([...new Set([...due,...mist()])].filter(k=>{const v=P.review[k];return !v||v.last!=="ok"||v.due<=now()})).slice(0,10);
   if(!ks.length){show(`<h1>📒 دفتر الأخطاء</h1><p>لا توجد أسئلة جاهزة للمراجعة الآن. عُد لاحقًا لمراجعة الأسئلة التي أجبت عنها صحيحًا للمرة الأولى.</p><button class="go" onclick="swap(home)">العودة للرئيسية</button>`);return}
   startQuiz({mode:"review",title:"دفتر الأخطاء",hints:3,list:ks.map(k=>{const[id,i]=k.split("#");return mkQ(id,+i)})});
