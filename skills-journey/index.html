@@ -499,6 +499,8 @@ function mathExplanation(t){
   const ct=(t.o.find(o=>o.id===t.c)||{}).text;if(ct==null)return "";
   const cv=n(String(ct).replace(/[⁦-⁩]/g,"").trim());if(!Number.isFinite(cv))return "";
   const E=(s)=>L+s+R;
+  const travel=p.match(/^قطعت سيارة مسافة (\d+) كلم بسرعة ثابتة (\d+) كلم في الساعة\. ما عدد الساعات التي استغرقتها الرحلة؟$/);
+  if(travel){const distance=n(travel[1]),speed=n(travel[2]);if(speed>0&&distance/speed===cv)return `الزمن بالساعات = المسافة ÷ السرعة: ${E(`${distance} ÷ ${speed} = ${cv}`)}. نتحقق: ${E(`${speed} × ${cv} = ${distance}`)} كلم.`;}
   const unit=p.match(/^كم (مليلترًا في (\d+) لترات|جرامًا في (\d+) كيلوجرامات)؟$/);
   if(unit){const amount=n(unit[2]||unit[3]);if(amount*1000===cv)return `كل ${unit[2]?"لتر يساوي 1000 مليلتر":"كيلوجرام يساوي 1000 جرام"}؛ نضرب: ${E(`${amount} × 1000 = ${cv}`)}.`;}
   const cubes=p.match(/^طبقة واحدة من المكعبات فيها (\d+) مكعبًا، وعدد الطبقات (\d+)\. كم مكعبًا في المجسم كله؟$/);
@@ -830,8 +832,10 @@ function ans(k){
   t.o.forEach((o,j)=>{const b=$("#o"+j);b.disabled=true;if(o.id===t.c){b.classList.add("good");b.insertAdjacentHTML("beforeend",'<span class="sr">، الإجابة الصحيحة</span>')}else if(j===k){b.classList.add("wrong");b.insertAdjacentHTML("beforeend",'<span class="sr">، إجابتك غير صحيحة</span>')}});
   const help=feedbackHelp(t,ok);const tip=help?`<div class="learn"><b>🤖 ${help.title}</b><p>${help.text}</p></div>`:"";
   const correctText=t.o.find(o=>o.id===t.c)?.text||"";
-  $("#fb").innerHTML=gx(`<div class="feedback ${ok?"ok":"no"}">${ok?(Q.combo>=3?"رائع! 🔥 سلسلة إجابات صحيحة":"إجابة صحيحة! 🎉"):"ليست صحيحة. الإجابة الصحيحة: <span dir=\"auto\">"+correctText+"</span>"}</div>${tip}<button class="go" onclick="Q.i++;step()">${Q.i===Q.list.length-1?"النتيجة":"السؤال التالي"}</button><button class="linkbtn" type="button" onclick="reportQuestion()">⚑ الإبلاغ عن مشكلة في السؤال</button>`);
+  const canAdd=!ok&&Q.mode==="lesson"&&LES[t.lid].ls.q.some((_,i)=>!Q.list.some(x=>x.key===t.lid+"#"+i));
+  $("#fb").innerHTML=gx(`<div class="feedback ${ok?"ok":"no"}">${ok?(Q.combo>=3?"رائع! 🔥 سلسلة إجابات صحيحة":"إجابة صحيحة! 🎉"):"ليست صحيحة. الإجابة الصحيحة: <span dir=\"auto\">"+correctText+"</span>"}</div>${tip}${canAdd?`<button class="go alt" id="extra-practice" type="button" onclick="practiceAnother()">تدرّب على سؤال آخر من الدرس</button><p class="fine">سيُضاف سؤال إلى هذه الجولة ويُحسب ضمن نتيجتها.</p><p id="extra-note" role="status"></p>`:""}<button class="go" onclick="Q.i++;step()">${Q.i===Q.list.length-1?"النتيجة":"السؤال التالي"}</button><button class="linkbtn" type="button" onclick="reportQuestion()">⚑ الإبلاغ عن مشكلة في السؤال</button>`);
 }
+function practiceAnother(){if(!Q||Q.mode!=="lesson"||!Q.ans)return;const t=Q.list[Q.i];if(t.extraQueued)return;const l=LES[t.lid]?.ls;if(!l)return;const candidates=l.q.map((_,i)=>i).filter(i=>!Q.list.some(x=>x.key===t.lid+"#"+i));if(!candidates.length)return;const index=sh(candidates)[0];Q.list.splice(Q.i+1,0,mkQ(t.lid,index));t.extraQueued=true;const b=document.getElementById("extra-practice"),note=document.getElementById("extra-note");if(b)b.disabled=true;if(note)note.textContent="أُضيف سؤال جديد. اضغط «السؤال التالي» للمتابعة.";const next=document.querySelector('#fb button[onclick="Q.i++;step()"]');if(next)next.textContent="السؤال التالي";}
 function finish(){
   if(Q.mode==="exam")return examFinish();
   const n=Q.list.length,s=Q.score,r=n?s/n:0,sc=r>=1?3:r>=0.8?2:r>=0.5?1:0;let xp=s*10,extra="",nextBtn="";
