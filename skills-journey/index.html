@@ -479,6 +479,14 @@ function mathExplanation(t){
   const ct=(t.o.find(o=>o.id===t.c)||{}).text;if(ct==null)return "";
   const cv=n(String(ct).replace(/[⁦-⁩]/g,"").trim());if(!Number.isFinite(cv))return "";
   const E=(s)=>L+s+R;
+  const circle=p.match(/^ما محيط دائرة (نصف قطرها|قطرها) (\d+) سم؟ \(استعمل ط ≈ 3\.14\)$/);
+  if(circle){const radius=circle[1]==="نصف قطرها",measure=n(circle[2]),diameter=radius?measure*2:measure,result=diameter*3.14;if(Math.abs(result-cv)<1e-9)return `${radius?`القطر ضعف نصف القطر: ${E(`${measure} × 2 = ${diameter}`)} سم. `:""}محيط الدائرة = ط × القطر: ${E(`3.14 × ${diameter} = ${cv}`)} سم.`;}
+  const stat=p.match(/^ما (الوسيط|المنوال) للبيانات\s+([\d\s،]+)؟$/);
+  if(stat){const values=stat[2].split("،").map(x=>Number(x.trim()));if(values.length&&values.every(Number.isFinite)){if(stat[1]==="الوسيط"){const sorted=values.slice().sort((a,b)=>a-b),mid=Math.floor(sorted.length/2),median=sorted.length%2?sorted[mid]:(sorted[mid-1]+sorted[mid])/2;if(median===cv)return `نرتب القيم تصاعديًا: ${sorted.join("، ")}. ${sorted.length%2?`القيمة الوسطى هي ${cv}`:`نحسب متوسط القيمتين الوسطيتين: ${E(`(${sorted[mid-1]} + ${sorted[mid]}) ÷ 2 = ${cv}`)}`}.`;}else{const counts={};values.forEach(v=>counts[v]=(counts[v]||0)+1);const max=Math.max(...Object.values(counts)),modes=Object.keys(counts).filter(k=>counts[k]===max);if(max>1&&modes.length===1&&Number(modes[0])===cv)return `نعدّ تكرار كل قيمة؛ العدد ${cv} يتكرر ${max} مرات، وهو الأكثر تكرارًا، لذا فهو المنوال.`;}}}
+  const avg=p.match(/^ما المتوسط الحسابي للأعداد\s+([\d\s،]+)؟$/),range=p.match(/^ما المدى للبيانات\s+([\d\s،]+)؟$/);
+  if(avg||range){const values=(avg||range)[1].split("،").map(x=>Number(x.trim()));if(values.length&&values.every(Number.isFinite)){if(avg){const sum=values.reduce((a,b)=>a+b,0);if(sum/values.length===cv)return `نجمع القيم ثم نقسم على عددها: ${E(`${sum} ÷ ${values.length} = ${cv}`)}.`;}else{const high=Math.max(...values),low=Math.min(...values);if(high-low===cv)return `المدى = أكبر قيمة − أصغر قيمة: ${E(`${high} − ${low} = ${cv}`)}.`;}}}
+  const totalMean=p.match(/^المتوسط الحسابي لـ (\d+) أعداد هو (\d+)\. ما مجموع هذه الأعداد؟$/);
+  if(totalMean){const count=n(totalMean[1]),mean=n(totalMean[2]);if(count*mean===cv)return `المجموع = المتوسط الحسابي × عدد القيم: ${E(`${mean} × ${count} = ${cv}`)}.`;}
   const prism=p.match(/^ما (حجم|مساحة سطح) متوازي مستطيلات أبعاده (\d+) سم و(\d+) سم و(\d+) سم؟ \(بالسنتيمتر (المكعب|المربع)\)$/);
   if(prism){const a=n(prism[2]),b=n(prism[3]),c=n(prism[4]);if(prism[1]==="حجم"&&prism[5]==="المكعب"&&a*b*c===cv)return `حجم متوازي المستطيلات = الطول × العرض × الارتفاع: ${E(`${a} × ${b} × ${c} = ${cv}`)} سم³.`;if(prism[1]==="مساحة سطح"&&prism[5]==="المربع"&&2*(a*b+a*c+b*c)===cv)return `نجمع مساحات أزواج الأوجه الستة: ${E(`2 × (${a} × ${b} + ${a} × ${c} + ${b} × ${c}) = ${cv}`)} سم².`;}
   const height=p.match(/^حجم متوازي مستطيلات (\d+) سم³، وطوله (\d+) سم وعرضه (\d+) سم\. ما ارتفاعه؟$/);
