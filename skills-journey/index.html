@@ -499,10 +499,14 @@ function mathExplanation(t){
   const ct=(t.o.find(o=>o.id===t.c)||{}).text;if(ct==null)return "";
   const cv=n(String(ct).replace(/[⁦-⁩]/g,"").trim());if(!Number.isFinite(cv))return "";
   const E=(s)=>L+s+R;
+  const compatible=p.match(/^قدّر ناتج\s*(\d+)\/(\d+)\s*×\s*(\d+)\s*باستعمال أعداد متوافقة: قرّب العدد الكلي إلى أقرب مضاعف لمقام الكسر بعد تبسيطه، واختر الأصغر عند التساوي\.$/);
+  if(compatible){const a=n(compatible[1]),b=n(compatible[2]),whole=n(compatible[3]);let x=a,y=b;while(y){const rem=x%y;x=y;y=rem}if(x&&b){const numerator=a/x,denominator=b/x,lower=Math.floor(whole/denominator)*denominator,upper=lower+denominator,nearest=whole-lower<=upper-whole?lower:upper,result=numerator*nearest/denominator;if(result===cv)return `نبسّط الكسر: ${E(`${a}/${b} = ${numerator}/${denominator}`)}. أقرب مضاعف للمقام ${denominator} هو ${nearest}${whole-lower===upper-whole?"؛ اخترنا الأصغر لتساوي المسافتين":""}. ثم نضرب: ${E(`${numerator}/${denominator} × ${nearest} = ${result}`)}.`;}}
   const roundNumber=p.match(/^قرّب العدد\s+(\d+)\s+إلى أقرب (عشرة|مئة):$/);
   if(roundNumber){const value=n(roundNumber[1]),unit=roundNumber[2]==="عشرة"?10:100,rounded=Math.round(value/unit)*unit,digit=Math.floor(value/(unit/10))%10;if(rounded===cv)return `ننظر إلى رقم ${unit===10?"الآحاد":"العشرات"}، وهو ${digit}. ${digit>=5?"لأنه 5 أو أكثر نزيد منزلة التقريب واحدًا":"لأنه أقل من 5 نبقي منزلة التقريب كما هي"}، ثم نجعل المنازل الأصغر أصفارًا: ${E(`${value} ≈ ${rounded}`)}.`;}
   const estimate=p.match(/^قدّر ناتج\s*(\d+)\s*([+−])\s*(\d+)\s*بتقريب كل عدد إلى أقرب (عشرة|مئة):$/);
   if(estimate){const a=n(estimate[1]),b=n(estimate[3]),op=estimate[2],unit=estimate[4]==="عشرة"?10:100,ra=Math.round(a/unit)*unit,rb=Math.round(b/unit)*unit,result=op==="+"?ra+rb:ra-rb;if(result===cv)return `نقرّب كل عدد إلى أقرب ${estimate[4]}: ${E(`${a} ≈ ${ra}`)} و${E(`${b} ≈ ${rb}`)}. ثم نحسب التقدير: ${E(`${ra} ${op} ${rb} = ${result}`)}.`;}
+  const decimalEstimate=p.match(/^قدّر ناتج\s*(\d+\.\d+)\s*([+−])\s*(\d+\.\d+)\s*بتقريب كل عدد إلى أقرب عدد كلي:$/);
+  if(decimalEstimate){const a=n(decimalEstimate[1]),b=n(decimalEstimate[3]),op=decimalEstimate[2],ra=Math.round(a),rb=Math.round(b),result=op==="+"?ra+rb:ra-rb;if(result===cv)return `نقرّب كل عدد إلى أقرب عدد كلي: ${E(`${a} ≈ ${ra}`)} و${E(`${b} ≈ ${rb}`)}. ثم نحسب التقدير: ${E(`${ra} ${op} ${rb} = ${result}`)}.`;}
   const travel=p.match(/^قطعت سيارة مسافة (\d+) كلم بسرعة ثابتة (\d+) كلم في الساعة\. ما عدد الساعات التي استغرقتها الرحلة؟$/);
   if(travel){const distance=n(travel[1]),speed=n(travel[2]);if(speed>0&&distance/speed===cv)return `الزمن بالساعات = المسافة ÷ السرعة: ${E(`${distance} ÷ ${speed} = ${cv}`)}. نتحقق: ${E(`${speed} × ${cv} = ${distance}`)} كلم.`;}
   const unit=p.match(/^كم (مليلترًا في (\d+) لترات|جرامًا في (\d+) كيلوجرامات)؟$/);
