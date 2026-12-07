@@ -499,6 +499,10 @@ function mathExplanation(t){
   const ct=(t.o.find(o=>o.id===t.c)||{}).text;if(ct==null)return "";
   const cv=n(String(ct).replace(/[⁦-⁩]/g,"").trim());if(!Number.isFinite(cv))return "";
   const E=(s)=>L+s+R;
+  const roundNumber=p.match(/^قرّب العدد\s+(\d+)\s+إلى أقرب (عشرة|مئة):$/);
+  if(roundNumber){const value=n(roundNumber[1]),unit=roundNumber[2]==="عشرة"?10:100,rounded=Math.round(value/unit)*unit,digit=Math.floor(value/(unit/10))%10;if(rounded===cv)return `ننظر إلى رقم ${unit===10?"الآحاد":"العشرات"}، وهو ${digit}. ${digit>=5?"لأنه 5 أو أكثر نزيد منزلة التقريب واحدًا":"لأنه أقل من 5 نبقي منزلة التقريب كما هي"}، ثم نجعل المنازل الأصغر أصفارًا: ${E(`${value} ≈ ${rounded}`)}.`;}
+  const estimate=p.match(/^قدّر ناتج\s*(\d+)\s*([+−])\s*(\d+)\s*بتقريب كل عدد إلى أقرب (عشرة|مئة):$/);
+  if(estimate){const a=n(estimate[1]),b=n(estimate[3]),op=estimate[2],unit=estimate[4]==="عشرة"?10:100,ra=Math.round(a/unit)*unit,rb=Math.round(b/unit)*unit,result=op==="+"?ra+rb:ra-rb;if(result===cv)return `نقرّب كل عدد إلى أقرب ${estimate[4]}: ${E(`${a} ≈ ${ra}`)} و${E(`${b} ≈ ${rb}`)}. ثم نحسب التقدير: ${E(`${ra} ${op} ${rb} = ${result}`)}.`;}
   const travel=p.match(/^قطعت سيارة مسافة (\d+) كلم بسرعة ثابتة (\d+) كلم في الساعة\. ما عدد الساعات التي استغرقتها الرحلة؟$/);
   if(travel){const distance=n(travel[1]),speed=n(travel[2]);if(speed>0&&distance/speed===cv)return `الزمن بالساعات = المسافة ÷ السرعة: ${E(`${distance} ÷ ${speed} = ${cv}`)}. نتحقق: ${E(`${speed} × ${cv} = ${distance}`)} كلم.`;}
   const unit=p.match(/^كم (مليلترًا في (\d+) لترات|جرامًا في (\d+) كيلوجرامات)؟$/);
