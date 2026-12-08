@@ -1,7 +1,13 @@
 {
   "redirects": [
+    { "source": "/kalimati", "destination": "/under-revision.html", "permanent": false },
+    { "source": "/kalimati/", "destination": "/under-revision.html", "permanent": false },
     { "source": "/kalimati/:path*", "destination": "/under-revision.html", "permanent": false },
+    { "source": "/math5", "destination": "/under-revision.html", "permanent": false },
+    { "source": "/math5/", "destination": "/under-revision.html", "permanent": false },
     { "source": "/math5/:path*", "destination": "/under-revision.html", "permanent": false },
+    { "source": "/quantum-nexus", "destination": "/under-revision.html", "permanent": false },
+    { "source": "/quantum-nexus/", "destination": "/under-revision.html", "permanent": false },
     { "source": "/quantum-nexus/:path*", "destination": "/under-revision.html", "permanent": false }
   ]
 }
