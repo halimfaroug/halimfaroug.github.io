@@ -882,7 +882,7 @@ function mockSetup(){
   const g=P.grade||GR[0];
   const subs=BOOKS.filter(b=>b.g===g);
   show(`<h1>📝 اختبار تجريبي بنمط «نافس»</h1>
-  <p class="fine">أسئلة اختيار من متعدد من كل دروس المادة، بلا تلميحات ولا تصحيح فوري، مع وقت محدد. النتيجة وتحليل المهارات وتصحيح الأخطاء في النهاية.</p>
+  <p class="fine">أسئلة اختيار من متعدد من دروس المادة، وقد لا يشمل الاختبار كل الدروس، بلا تلميحات ولا تصحيح فوري، مع وقت محدد. النتيجة وتحليل المهارات وتصحيح الأخطاء في النهاية.</p>
   <div class="seg" role="group" aria-label="الصف">${GR.map(x=>`<button class="${x===g?"on":""}" onclick="P.grade=${x};save();swap(mockSetup)">${GN[x]}</button>`).join("")}</div>
   <div class="hm-grades">${subs.map(b=>`<div class="mock-card"><b>${b.e||""} ${b.n}</b>
     <div class="mock-btns"><button class="go alt" onclick="go(startExam,{bid:'${b.id}',n:15})">قصير · 15 سؤالًا · 15 دقيقة</button>
