@@ -152,7 +152,7 @@ const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",
 const sh=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 let P;try{P=JSON.parse(localStorage.getItem("qn2")||"{}")}catch(e){P={}}
 P.pts=P.pts||0;P.stars=P.stars||{};P.mist=P.mist||{};P.seen=P.seen||{};
-const save=()=>{try{localStorage.setItem("qn2",JSON.stringify(P))}catch(e){}$("#pts").textContent=P.pts};
+const save=()=>{try{localStorage.setItem("qn2",JSON.stringify(P))}catch(e){if(!document.getElementById("save-warning")){const n=document.createElement("div");n.id="save-warning";n.setAttribute("role","alert");n.style.cssText="position:fixed;bottom:12px;left:12px;right:12px;z-index:9999;background:#6b2428;color:white;padding:14px;border-radius:12px;text-align:center;font-weight:bold";n.textContent="تعذّر حفظ التقدّم على هذا الجهاز. تحقق من إعدادات المتصفح أو مساحة التخزين.";document.body.appendChild(n)}}const pts=$("#pts");if(pts)pts.textContent=P.pts};
 let stack=[],cur=null;
 function show(html){$("#app").innerHTML=html;$("#back").style.display=stack.length?"inline-block":"none";$("#pts").textContent=P.pts;scrollTo(0,0);if(cur&&cur.fn===home)stars()}
 function go(fn,...a){if(cur)stack.push(cur);cur={fn,a};fn(...a)}
