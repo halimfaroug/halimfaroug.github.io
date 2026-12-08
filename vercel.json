@@ -1,0 +1,7 @@
+{
+  "redirects": [
+    { "source": "/kalimati/:path*", "destination": "/under-revision.html", "permanent": false },
+    { "source": "/math5/:path*", "destination": "/under-revision.html", "permanent": false },
+    { "source": "/quantum-nexus/:path*", "destination": "/under-revision.html", "permanent": false }
+  ]
+}
