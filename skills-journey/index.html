@@ -590,9 +590,25 @@ function mathExplanation(t){
   const how={"×":blank[2]?"":`نستعمل القسمة: ${E(`${f(c)} ÷ ${f(blank[0]?b:a)} = ${f(cv)}`)}`,"÷":blank[0]?`نستعمل الضرب: ${E(`${f(c)} × ${f(b)} = ${f(a)}`)}`:blank[1]?`نقسم: ${E(`${f(a)} ÷ ${f(c)} = ${f(b)}`)}`:"","+":blank[2]?"":`نستعمل الطرح: ${E(`${f(c)} − ${f(blank[0]?b:a)} = ${f(cv)}`)}`,"−":blank[0]?`نستعمل الجمع: ${E(`${f(c)} + ${f(b)} = ${f(a)}`)}`:blank[1]?`نطرح: ${E(`${f(a)} − ${f(c)} = ${f(b)}`)}`:""}[op];
   return `${how?how+". ":""}فتكون الجملة كاملة: ${full}.`;
 }
+/* شروح الرسوم تُعرض فقط عندما تتفق القراءة المحسوبة مع مفتاح السؤال. */
+function visualDataExplanation(t){
+  const p=String(t.q||"").replace(/[⁦-⁩]/g,"").trim(),answer=String(t.o.find(o=>o.id===t.c)?.text||"").replace(/[⁦-⁩]/g,"").trim(),parts=String(t.ctx||"").split(/<br\s*\/?>/i),header=parts[0],data=parts.slice(1);let m,rows;
+  if((m=header.match(/^الرسم بالرموز \(كل رمز يمثل (\d+) من الطلاب\)$/))&&data.length){
+    const unit=Number(m[1]);rows=data.map(r=>r.match(/^([^:]+):\s*((?:🍎\s*)+)$/));if(rows.some(x=>!x))return "";rows=rows.map(x=>({label:x[1],symbols:(x[2].match(/🍎/g)||[]).length}));
+    if((m=p.match(/^كم طالبًا اختار (.+)؟$/))){const r=rows.find(x=>x.label===m[1]);if(r&&String(r.symbols*unit)===answer)return `كل رمز يمثّل ${unit} من الطلاب. عدد رموز ${escQ(r.label)} هو ${r.symbols}؛ إذن ${r.symbols} × ${unit} = ${answer}.`;}
+    if(p==="كم طالبًا شاركوا في التصويت؟"){const n=rows.reduce((sum,x)=>sum+x.symbols,0);if(String(n*unit)===answer)return `نجمع الرموز في الفئات كلها: ${n} رمزًا. كل رمز يمثّل ${unit} من الطلاب، فيكون المجموع ${n} × ${unit} = ${answer}.`;}
+    if(p==="ما الفاكهة الأكثر اختيارًا؟"||p==="ما الفاكهة الأقل اختيارًا؟"){const vals=rows.map(x=>x.symbols),best=p.includes("الأكثر")?Math.max(...vals):Math.min(...vals),w=rows.filter(x=>x.symbols===best);if(w.length===1&&w[0].label===answer)return `نقارن عدد الرموز في كل فئة. فئة ${escQ(answer)} فيها ${best} من الرموز، وهي ${p.includes("الأكثر")?"الأكثر":"الأقل"}؛ وكل رمز يمثّل ${unit} من الطلاب.`;}
+  }
+  if(header.startsWith("التمثيل بالأعمدة")&&data.length===4){rows=data.map(r=>r.match(/^([^:]+):\s*(█+)\s*\((\d+)\)$/));if(rows.some(x=>!x||x[2].length!==Number(x[3])))return "";rows=rows.map(x=>({label:x[1],value:Number(x[3])}));
+    if(p==="ما مجموع الأعداد في الأيام الأربعة؟"){const sum=rows.reduce((n,x)=>n+x.value,0);if(String(sum)===answer)return `نجمع أعداد الأيام الأربعة: ⁦${rows.map(x=>x.value).join(" + ")} = ${sum}⁩.`;}
+    if(p==="في أي يوم كان العدد أقل ما يمكن؟"||p==="في أي يوم كان العدد أكبر ما يمكن؟"){const vals=rows.map(x=>x.value),best=p.includes("أكبر")?Math.max(...vals):Math.min(...vals),w=rows.filter(x=>x.value===best);if(w.length===1&&w[0].label===answer)return `نقارن ارتفاع الأعمدة أو الأعداد المكتوبة بجانبها. ${escQ(answer)} هو اليوم ذو العدد ${best}، وهو ${p.includes("أكبر")?"الأكبر":"الأصغر"}.`;}
+  }
+  return "";
+}
 /* ما يُعرض بعد الإجابة: شرح السؤال، أو شرح محسوب، أو (عند الخطأ فقط) تذكير من الدرس */
 function feedbackHelp(t,ok){
   const own=qExplanation(t);if(own)return {title:ok?"شرح الإجابة":"لماذا؟",text:own};
+  const visual=visualDataExplanation(t);if(visual)return {title:"كيف نقرأ التمثيل؟",text:visual};
   const m=mathExplanation(t);if(m)return {title:ok?"كيف نحسبها؟":"لماذا؟",text:m};
   const pattern=patternExplanation(t);if(pattern)return {title:"كيف نكتشف النمط؟",text:pattern};
   const angle=angleExplanation(t);if(angle)return {title:"كيف نعرف نوع الزاوية؟",text:angle};
@@ -832,6 +848,8 @@ function distractorHelp(t,selected){
   if(!selected||selected.id===t.c)return "";
   if(typeof selected.feedback==="string"&&selected.feedback.trim())return `<div class="learn"><b>تحليل الخيار المختار</b><p>${escQ(selected.feedback)}</p></div>`;
   const prompt=String(t.q).replace(/[⁦-⁩]/g,"").trim();
+  const symbolQuestion=prompt.match(/^كم طالبًا اختار (.+)؟$/),context=String(t.ctx||"").split(/<br\s*\/?>/i),legend=context[0]?.match(/^الرسم بالرموز \(كل رمز يمثل (\d+) من الطلاب\)$/);
+  if(symbolQuestion&&legend){const row=context.slice(1).map(x=>x.match(/^([^:]+):\s*((?:🍎\s*)+)$/)).find(x=>x&&x[1]===symbolQuestion[1]);if(row){const count=(row[2].match(/🍎/g)||[]).length,unit=Number(legend[1]),chosen=Number(selected.text),key=Number(t.o.find(o=>o.id===t.c)?.text);if(unit>1&&chosen===count&&key===count*unit)return `<div class="learn"><b>تحليل الخيار المختار</b><p>هذا عدد الرموز، وليس عدد الطلاب. يمثّل كل رمز ${unit} من الطلاب؛ اضرب عدد الرموز في ${unit}.</p></div>`;}}
   const cake=prompt.match(/^قُسمت كعكة إلى (\d+) قطع متساوية، وأكل علي (\d+) منها\. ما الكسر الذي يمثل ما (تبقّى|أكله علي)؟$/);
   if(cake){const fraction=o=>{const m=String(o?.text||"").replace(/[⁦-⁩]/g,"").trim().match(/^(\d+)\/(\d+)$/);return m&&Number(m[2])?Number(m[1])/Number(m[2]):NaN},total=Number(cake[1]),eaten=Number(cake[2]),wanted=cake[3]==="تبقّى"?(total-eaten)/total:eaten/total,other=cake[3]==="تبقّى"?eaten/total:(total-eaten)/total,chosen=fraction(selected),key=fraction(t.o.find(o=>o.id===t.c));
     if(total>0&&eaten<=total&&Math.abs(key-wanted)<1e-10&&Math.abs(chosen-other)<1e-10&&Math.abs(chosen-wanted)>1e-10)return `<div class="learn"><b>تحليل الخيار المختار</b><p>هذا الكسر يمثّل ما ${cake[3]==="تبقّى"?"أُكل":"تبقّى"}، لكن السؤال يطلب ما ${cake[3]==="تبقّى"?"تبقّى":"أُكل"}. انتبه للمطلوب قبل اختيار البسط.</p></div>`;
