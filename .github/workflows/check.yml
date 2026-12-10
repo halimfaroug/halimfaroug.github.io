@@ -13,3 +13,4 @@ jobs:
       - run: node tools/check-bank.js
       - run: node tools/review-math.js
       - run: node tools/review-visual.js
+      - run: node tools/review-reasoning.js

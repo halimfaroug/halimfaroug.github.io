@@ -20,6 +20,12 @@
   };
   for(const g of window.SJ_DATA)for(const s of g.subjects)for(const p of s.parts)for(const c of p.chapters)for(const l of c.lessons)for(const q of l.q){
     if(corrections[q.id])Object.assign(q,corrections[q.id]);
+    if(q.id==="6ma-p1-c1-l3-q005"){
+      // تبديل ترتيب العوامل لا يغيّر الناتج؛ كان الخيار الرابع صحيحًا أيضًا.
+      const duplicate=q.options.find(o=>o.id==="6ma-p1-c1-l3-q005-o04");
+      if(duplicate){duplicate.text="⁦2³ × 3⁩";duplicate.feedback="هذا الخيار يساوي 24؛ لتحليل 72 نحتاج عاملين من 3، أي 3².";}
+      q.explanation="نحلّل 72 إلى عوامل أولية: 72 = 8 × 9 = 2 × 2 × 2 × 3 × 3 = 2³ × 3². يمكن تبديل ترتيب العوامل دون تغيير الناتج.";
+    }
     if(q.id==="3ma-p1-c2-l3-q002"){
       q.prompt="تريد أن تعرف بسرعة التكلفة التقريبية لثلاث ألعاب أسعارها قريبة من 20 و30 و40 ريالًا. أي نوع من الإجابة تحتاج؟";
       q.explanation="لإيجاد تكلفة تقريبية بسرعة نستخدم التقدير. أمّا التأكد من كفاية مبلغ محدّد فقد يتطلب معرفة الأسعار والمبلغ بدقة.";

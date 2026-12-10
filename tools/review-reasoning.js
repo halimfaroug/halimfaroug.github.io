@@ -1,0 +1,20 @@
+// فحص مستقل لبعض أسئلة المقارنة والقيمة المنزلية والتحليل؛ ليس مراجعة تربوية شاملة.
+const fs=require('fs'),vm=require('vm'),ctx={window:{}};vm.createContext(ctx);for(const f of ['g3.js','g6.js','enrichment.js'])vm.runInContext(fs.readFileSync('skills-journey/data/'+f,'utf8'),ctx);
+const clean=x=>String(x||'').replace(/[⁦-⁩]/g,'').trim(),sup={'⁰':'0','¹':'1','²':'2','³':'3','⁴':'4','⁵':'5','⁶':'6','⁷':'7','⁸':'8','⁹':'9'};
+const numeric=x=>{x=clean(x).replace(/\s/g,'');let f=x.match(/^(\d+)\/(\d+)$/);if(f&&+f[2])return +f[1]/+f[2];return /^\d+(?:\.\d+)?$/.test(x)?Number(x):NaN};
+const prime=n=>Number.isInteger(n)&&n>=2&&Array.from({length:Math.floor(Math.sqrt(n))-1},(_,i)=>i+2).every(d=>n%d!==0);
+function product(text){const pieces=clean(text).split('×').map(x=>x.trim());let result=1;for(const x of pieces){let m=x.match(/^(\d+)([⁰¹²³⁴⁵⁶⁷⁸⁹]*)$/);if(!m)return null;let base=+m[1],exp=m[2]?[...m[2]].map(a=>sup[a]).join(''):1;if(!prime(base))return null;result*=base**Number(exp)}return result}
+let checked=0,counts={},errors=[];
+function verify(q,expected,type,allow){let correct=clean(q.options.find(o=>o.id===q.correctOptionId)?.text);checked++;counts[type]=(counts[type]||0)+1;if(!allow(correct,expected))errors.push({id:q.id,prompt:q.prompt,correct,expected});const valid=q.options.filter(o=>allow(clean(o.text),expected));if(valid.length!==1)errors.push({id:q.id,prompt:q.prompt,issue:'عدد الخيارات الصحيحة لا يساوي واحدًا',options:valid.map(o=>o.text)});}
+for(const g of ctx.window.SJ_DATA)for(const s of g.subjects)if(s.id==='ma')for(const p of s.parts)for(const c of p.chapters)for(const l of c.lessons)for(const q of l.q){
+ const prompt=clean(q.prompt);let m;
+ if(m=prompt.match(/^هل النسبتان\s+(\d+)\/(\d+)\s+و\s*(\d+)\/(\d+)\s+تشكلان تناسبًا؟$/)){if(+m[2]&&+m[4])verify(q,+m[1]* +m[4]===+m[3]* +m[2]?'نعم':'لا','proportions',(a,b)=>a===b);}
+ else if(m=prompt.match(/^حلّ التناسب\s+(\d+)\/(\d+)\s*=\s*(?:([سصمن])\/(\d+)|(\d+)\/([سصمن]))$/)){const a=+m[1],b=+m[2],v=m[4]?a* +m[4]/b:+m[5]*b/a;if(a&&b&&Number.isFinite(v))verify(q,v,'proportions',(a,b)=>Math.abs(numeric(a)-b)<1e-9);}
+ else if(m=prompt.match(/^(?:أي رمز يجعل الجملة صحيحة؟|قارن مستعملًا \(< ، > ، =\):|أي رمز يصح؟)\s*(.+?)\s*___\s*(.+)$/)){let a=numeric(m[1]),b=numeric(m[2]);if(Number.isFinite(a)&&Number.isFinite(b))verify(q,a<b?'<':a>b?'>':'=','comparisons',(a,b)=>a===b);}
+ else if(m=prompt.match(/^ما قيمة الرقم\s+(\d)\s+في العدد\s+([\d\s]+)؟$/)){let digit=m[1],digits=m[2].replace(/\s/g,'');if(digits.indexOf(digit)===digits.lastIndexOf(digit)&&digits.includes(digit))verify(q,+digit*10**(digits.length-1-digits.indexOf(digit)),'place-value',(a,b)=>numeric(a)===b);}
+ else if(m=prompt.match(/^ما أصغر عدد أولي أكبر من (\d+)؟$/)){let x=+m[1]+1;while(!prime(x))x++;verify(q,x,'prime-numbers',(a,b)=>numeric(a)===b);}
+ else if(m=prompt.match(/^ما العوامل الأولية للعدد (\d+)؟ \(أي حاصل ضرب أعداد أولية\)$/)){let v=+m[1],valid=q.options.filter(o=>product(o.text)===v);checked++;counts['prime-factorization']=(counts['prime-factorization']||0)+1;if(valid.length!==1||valid[0].id!==q.correctOptionId)errors.push({id:q.id,prompt,issue:'عدد الخيارات الصحيحة لا يساوي واحدًا',options:valid.map(o=>o.text)});}
+ else if(m=prompt.match(/^حلّل العدد (\d+) إلى عوامله الأولية مستعملًا الأسس:$/)){let v=+m[1],valid=q.options.filter(o=>product(o.text)===v);checked++;counts['prime-factorization']=(counts['prime-factorization']||0)+1;if(valid.length!==1||valid[0].id!==q.correctOptionId)errors.push({id:q.id,prompt,issue:'عدد الخيارات الصحيحة لا يساوي واحدًا',options:valid.map(o=>o.text)});}
+ else if(m=prompt.match(/^رتّب (?:الأعداد|الكسور العشرية|الكسور)\s+(.+?)\s+(من الأصغر إلى الأكبر|من الأكبر إلى الأصغر|تصاعديًا|تنازليًا):$/)){let original=m[1].split('،').map(numeric);if(original.length>=3&&original.every(Number.isFinite)){let desc=/الأكبر إلى الأصغر|تنازلي/.test(m[2]),order=original.slice().sort((a,b)=>desc?b-a:a-b);verify(q,order,'ordering',(a,b)=>{let result=a.split('،').map(numeric);return result.length===b.length&&result.every((v,i)=>Math.abs(v-b[i])<1e-9)});}}
+}
+console.log(JSON.stringify({checked,counts,errors},null,2));if(errors.length)process.exitCode=1;
