@@ -35,8 +35,22 @@ for(const g of ctx.window.SJ_DATA)for(const s of g.subjects)for(const p of s.par
  else if(m=p.match(/^أوجد قيمة \((\d+) \+ (\d+)\) × (\d+)$/)){expected=(+m[1]+ +m[2])* +m[3];category='arithmetic'}
  else if(m=p.match(/^سياج حديقة على شكل مضلع منتظم له (\d+) أضلاع، ويتطلب كل ضلع بناء (\d+) أعمدة \(تُحسب أعمدة الزوايا\)\. ما عدد الأعمدة كلها إذا اشترك ضلعان متجاوران في عمود الزاوية؟$/)){expected=+m[1]*(+m[2]-1);category='fence'}
  else if(m=p.match(/^أكمل: (\d+(?:\.\d+)?) (ل|مل|م) = ___ (مل|ل|ملم)$/)){const a=+m[1],from=m[2],to=m[3];if(from==='ل'&&to==='مل')expected=a*1000;else if(from==='مل'&&to==='ل')expected=a/1000;else if(from==='م'&&to==='ملم')expected=a*1000;category='units'}
+ else if(m=p.match(/^ما الكسر الذي يمثل (\d+) من (\d+) أجزاء متساوية؟$/)){expected=+m[1]/ +m[2];category='fraction-conversion'}
+ else if(m=p.match(/^في صندوق (\d+) كرات، منها (\d+) (زرقاء|خضراء|حمراء)\. ما الكسر الذي يمثل الكرات (الزرقاء|الخضراء|الحمراء)؟$/)){expected=+m[2]/ +m[1];category='fraction-conversion'}
+ else if(m=p.match(/^قُسمت كعكة إلى (\d+) قطع متساوية، وأكل علي (\d+) منها\. ما الكسر الذي يمثل ما (تبقّى|أكله علي)؟$/)){expected=(m[3]==='تبقّى'?+m[1]- +m[2]:+m[2])/ +m[1];category='fraction-conversion'}
+ else if(m=p.match(/^اكتب (\d+)\/(\d+) في أبسط صورة:$/)){expected=+m[1]/ +m[2];category='fraction-conversion'}
+ else if(m=p.match(/^اكتب (\d+\.\d+) في صورة كسر اعتيادي في أبسط صورة:$/)){expected=+m[1];category='fraction-conversion'}
+ else if(m=p.match(/^اكتب (\d+)\/(\d+) في صورة كسر عشري:$/)){expected=+m[1]/ +m[2];category='fraction-conversion'}
+ else if(m=p.match(/^اكتب (\d+(?:\.\d+)?)% في صورة كسر (?:في أبسط صورة|عشري):$/)){expected=+m[1]/100;category='fraction-conversion'}
+ else if(m=p.match(/^اكتب (\d+)\/(\d+) في صورة نسبة مئوية:$/)){expected=100* +m[1]/ +m[2];category='percent-conversion'}
+ else if(m=p.match(/^اكتب (\d+\.\d+) في صورة نسبة مئوية:$/)){expected=100* +m[1];category='percent-conversion'}
+ else if(m=p.match(/^ما مقلوب (\d+)\/(\d+)؟$/)){expected=+m[2]/ +m[1];category='fraction-conversion'}
+ else if(m=p.match(/^قرّب (?:(\d+)\s+)?(\d+)\/(\d+) إلى أقرب نصف:$/)){expected=Math.round((+(m[1]||0)+ +m[2]/ +m[3])*2)/2;category='fraction-conversion'}
+ else if(p==='كل مربع في الشكل مساحته وحدة مربعة واحدة. ما مساحة الشكل؟'){const squares=(String(q.context||'').match(/🟦/g)||[]).length;if(squares){expected=squares;category='visual-area'}}
+ else if(p==='ما الكسر الذي يمثل الجزء الملوّن من الشكل؟'){const context=String(q.context||''),blue=(context.match(/🟦/g)||[]).length,white=(context.match(/⬜/g)||[]).length;if(blue&&white){expected=blue/(blue+white);category='fraction-conversion'}}
+ else if(p==='كم عدد القيم المسجلة في التمثيل؟'){const rows=String(q.context||'').split(/<br\s*\/?>/i).slice(1);if(rows.length&&rows.every(row=>/^\d+:\s*✕+\s*$/.test(row))){expected=rows.reduce((n,row)=>n+(row.match(/✕/g)||[]).length,0);category='visual-statistics'}}
  else if(m=p.match(/^أوجد ناتج\s+(?:(\d+)\s+)?(\d+)\/(\d+)\s*([+−×÷])\s*(?:(\d+)\s+)?(\d+)\/(\d+)\s+في أبسط صورة:$/)){let a=+(m[1]||0)+ +m[2]/ +m[3],b=+(m[5]||0)+ +m[6]/ +m[7];expected=m[4]==='+'?a+b:m[4]==='−'?a-b:m[4]==='×'?a*b:a/b;category='fractions'}
- if(category==='fractions'){const frac=correct.match(/^(?:(\d+)\s+)?(\d+)\/(\d+)$/);const actual=frac?+(frac[1]||0)+ +frac[2]/ +frac[3]:num(correct);if(Number.isFinite(expected)&&Number.isFinite(actual)){n++;counts[category]=(counts[category]||0)+1;if(Math.abs(expected-actual)>1e-8)bad.push({id:q.id,prompt:p,correct,expected,options:q.options});}continue;}
+ if(['fractions','fraction-conversion','percent-conversion'].includes(category)){const frac=correct.match(/^(?:(\d+)\s+)?(\d+)\/(\d+)$/);const actual=frac?+(frac[1]||0)+ +frac[2]/ +frac[3]:num(correct.replace(/%$/,''));if(Number.isFinite(expected)&&Number.isFinite(actual)){n++;counts[category]=(counts[category]||0)+1;if(Math.abs(expected-actual)>1e-8)bad.push({id:q.id,prompt:p,correct,expected,options:q.options});}continue;}
  if(Number.isFinite(expected)&&Number.isFinite(num(correct))){n++;counts[category]=(counts[category]||0)+1;if(Math.abs(expected-num(correct))>1e-8)bad.push({id:q.id,prompt:p,correct,expected,options:q.options});}
 }
 console.log(JSON.stringify({checked:n,counts,bad},null,2));if(bad.length)process.exitCode=1;

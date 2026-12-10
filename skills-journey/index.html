@@ -477,6 +477,12 @@ function fractionExplanation(t){
   if(toMixed&&mixedAnswer){const a=Number(toMixed[1]),b=Number(toMixed[2]),w=Number(mixedAnswer[1]),r=Number(mixedAnswer[2]),d=Number(mixedAnswer[3]);if(b&&d&&a*d===(w*d+r)*b&&w===Math.floor(a/b))return `نقسم ${a} على ${b}: الناتج ${w} والباقي ${a%b}. نكتب الباقي فوق المقام: ⁦${correct}⁩.`;}
   const parts=p.match(/^ما الكسر الذي يمثل (\d+) من (\d+) أجزاء متساوية؟$/),partAnswer=correct.match(/^(\d+)\/(\d+)$/);
   if(parts&&partAnswer){const chosen=Number(parts[1]),total=Number(parts[2]),an=Number(partAnswer[1]),ad=Number(partAnswer[2]);if(total>0&&chosen<=total&&ad&&chosen*ad===an*total)return `البسط يمثل الأجزاء المطلوبة (${chosen})، والمقام يمثل جميع الأجزاء المتساوية (${total})؛ إذن الكسر ⁦${correct}⁩.`;}
+  const cake=p.match(/^قُسمت كعكة إلى (\d+) قطع متساوية، وأكل علي (\d+) منها\. ما الكسر الذي يمثل ما (تبقّى|أكله علي)؟$/);
+  if(cake&&partAnswer){const total=Number(cake[1]),eaten=Number(cake[2]),wanted=cake[3]==="تبقّى"?total-eaten:eaten,an=Number(partAnswer[1]),ad=Number(partAnswer[2]);if(total>0&&eaten<=total&&ad>0&&wanted*ad===an*total)return `${cake[3]==="تبقّى"?`نطرح القطع المأكولة من الكل: ${total} − ${eaten} = ${wanted}. `:"عدد القطع المأكولة هو "+eaten+". "}نضع ${wanted} في البسط وعدد القطع الكلي ${total} في المقام، فيكون الكسر ⁦${correct}⁩.`;}
+  const box=p.match(/^في صندوق (\d+) كرات، منها (\d+) (زرقاء|خضراء|حمراء)\. ما الكسر الذي يمثل الكرات (الزرقاء|الخضراء|الحمراء)؟$/);
+  if(box&&partAnswer){const total=Number(box[1]),colored=Number(box[2]),an=Number(partAnswer[1]),ad=Number(partAnswer[2]),color={"زرقاء":"الزرقاء","خضراء":"الخضراء","حمراء":"الحمراء"}[box[3]];if(color===box[4]&&colored<=total&&total>0&&ad>0&&colored*ad===an*total)return `عدد الكرات المطلوبة ${colored} من أصل ${total}؛ نضع العدد المطلوب في البسط والعدد الكلي في المقام: ⁦${correct}⁩.`;}
+  const percentDecimal=p.match(/^اكتب\s+(\d+(?:\.\d+)?)%\s+في صورة كسر عشري:$/);
+  if(percentDecimal&&correct!==""&&Number.isFinite(Number(correct))&&Math.abs(Number(percentDecimal[1])/100-Number(correct))<1e-10)return `النسبة المئوية تعني «من كل 100»؛ نقسم على 100: ⁦${percentDecimal[1]} ÷ 100 = ${correct}⁩.`;
   const probabilityPercent=p.match(/^احتمال وقوع حدث هو\s+(\d+)\/(\d+)\. ما قيمة هذا الاحتمال كنسبة مئوية؟$/),probabilityAnswer=correct.match(/^(\d+(?:\.\d+)?)%$/);
   if(probabilityPercent&&probabilityAnswer){const a=Number(probabilityPercent[1]),b=Number(probabilityPercent[2]),value=Number(probabilityAnswer[1]);if(b>0&&a<=b&&Math.abs(a/b*100-value)<1e-9)return `نحوّل الاحتمال إلى نسبة مئوية بقسمة البسط على المقام ثم الضرب في 100: ⁦(${a} ÷ ${b}) × 100 = ${value}%⁩.`;}
   const spinner=p.match(/^قرص دوّار مقسّم إلى (\d+) قطاعات متساوية، منها (?:(\d+) قطاعات (زرقاء|حمراء|خضراء)|قطاعان (أزرقان|أخضران))\. إذا أُدير المؤشر مرة واحدة، فما احتمال وقوفه على قطاع (أزرق|أحمر|أخضر)؟$/),spinnerAnswer=correct.match(/^(\d+)\/(\d+)$/);
@@ -826,6 +832,10 @@ function distractorHelp(t,selected){
   if(!selected||selected.id===t.c)return "";
   if(typeof selected.feedback==="string"&&selected.feedback.trim())return `<div class="learn"><b>تحليل الخيار المختار</b><p>${escQ(selected.feedback)}</p></div>`;
   const prompt=String(t.q).replace(/[⁦-⁩]/g,"").trim();
+  const cake=prompt.match(/^قُسمت كعكة إلى (\d+) قطع متساوية، وأكل علي (\d+) منها\. ما الكسر الذي يمثل ما (تبقّى|أكله علي)؟$/);
+  if(cake){const fraction=o=>{const m=String(o?.text||"").replace(/[⁦-⁩]/g,"").trim().match(/^(\d+)\/(\d+)$/);return m&&Number(m[2])?Number(m[1])/Number(m[2]):NaN},total=Number(cake[1]),eaten=Number(cake[2]),wanted=cake[3]==="تبقّى"?(total-eaten)/total:eaten/total,other=cake[3]==="تبقّى"?eaten/total:(total-eaten)/total,chosen=fraction(selected),key=fraction(t.o.find(o=>o.id===t.c));
+    if(total>0&&eaten<=total&&Math.abs(key-wanted)<1e-10&&Math.abs(chosen-other)<1e-10&&Math.abs(chosen-wanted)>1e-10)return `<div class="learn"><b>تحليل الخيار المختار</b><p>هذا الكسر يمثّل ما ${cake[3]==="تبقّى"?"أُكل":"تبقّى"}، لكن السؤال يطلب ما ${cake[3]==="تبقّى"?"تبقّى":"أُكل"}. انتبه للمطلوب قبل اختيار البسط.</p></div>`;
+  }
   const arithmetic=prompt.match(/^(?:ما )?(?:ناتج|احسب|أوجد ناتج)\s*:?\s*(\d+(?:\.\d+)?)\s*([×÷−+])\s*(\d+(?:\.\d+)?)\s*[:؟?]?\s*$/);
   if(arithmetic){const a=Number(arithmetic[1]),b=Number(arithmetic[3]),op=arithmetic[2],v=Number(String(selected.text).replace(/[⁦-⁩]/g,"")),key=Number(String(t.o.find(o=>o.id===t.c)?.text||"").replace(/[⁦-⁩]/g,"")),answer=op==="×"?a*b:op==="÷"?(b?a/b:NaN):op==="−"?a-b:a+b;
     const near=(x,y)=>Number.isFinite(x)&&Number.isFinite(y)&&Math.abs(x-y)<1e-9;
