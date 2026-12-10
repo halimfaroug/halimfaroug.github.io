@@ -20,5 +20,13 @@
   };
   for(const g of window.SJ_DATA)for(const s of g.subjects)for(const p of s.parts)for(const c of p.chapters)for(const l of c.lessons)for(const q of l.q){
     if(corrections[q.id])Object.assign(q,corrections[q.id]);
+    if(q.id==="3ma-p1-c2-l3-q002"){
+      q.prompt="تريد أن تعرف بسرعة التكلفة التقريبية لثلاث ألعاب أسعارها قريبة من 20 و30 و40 ريالًا. أي نوع من الإجابة تحتاج؟";
+      q.explanation="لإيجاد تكلفة تقريبية بسرعة نستخدم التقدير. أمّا التأكد من كفاية مبلغ محدّد فقد يتطلب معرفة الأسعار والمبلغ بدقة.";
+    }
+    const jump=q.prompt.match(/^يقفز سعد (\d+) أمتار إلى الأمام ثم نصف متر إلى الخلف في كل مرة\. كم مرة يقفز فيها إلى الأمام ليقطع (\d+) أمتار؟$/);
+    if(jump){const forward=Number(jump[1]),target=Number(jump[2]),n=Math.max(1,Math.ceil((target-0.5)/(forward-0.5))),key=q.options.find(o=>o.id===q.correctOptionId);
+      if(Number(key?.text)===n){q.prompt=`يقفز سعد ${forward} أمتار إلى الأمام، ثم يعود نصف متر إلى الخلف بعد كل قفزة. يتوقف فور وصوله إلى مسافة ${target} أمتار من نقطة البداية أو تجاوزها. كم قفزة إلى الأمام يحتاج؟`;q.explanation=`بعد ${n} ${n===1?"قفزة":"قفزات"} إلى الأمام، يكون قد عاد للخلف ${n-1} ${n===2?"مرة":"مرات"} فقط؛ لأنه يتوقف عند وصوله أو تجاوزه للمسافة. نتحقق بحساب موضعه بعد كل قفزة.`;}
+    }
   }
 })();
