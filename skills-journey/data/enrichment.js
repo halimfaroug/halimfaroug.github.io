@@ -13,4 +13,12 @@
     const options=a.options.map(([text,feedback],i)=>({id:a.id+"-o"+(i+1),text,...(feedback?{feedback}:{})}));
     lesson.q.push({id:a.id,prompt:a.prompt,context:"",explanation:a.explanation,options,correctOptionId:options[0].id});
   }
+  // توضيح أن السؤالين عن الاسم النكرة؛ الاسم المعرّف بـ«ال» لا يُنوَّن.
+  const corrections={
+    "6ar-p2-c1-l1-q006":{prompt:"كيف تُكتب كلمة (الراعي) نكرةً في حالة الجر مع التنوين؟",explanation:"عند تنكير الاسم المنقوص في حالة الجر تُحذف ياؤه ويُنوَّن ما قبلها بالكسر: راعٍ. أمّا إذا بقي معرّفًا بـ«ال» فلا يُنوَّن."},
+    "6ar-p2-c1-l1-q010":{prompt:"كيف تُكتب كلمة (القاضي) نكرةً في حالتَي الرفع والجر مع التنوين؟",explanation:"عند تنكير الاسم المنقوص في الرفع والجر تُحذف ياؤه ويُنوَّن ما قبلها بالكسر: قاضٍ. أمّا إذا بقي معرّفًا بـ«ال» فلا يُنوَّن."}
+  };
+  for(const g of window.SJ_DATA)for(const s of g.subjects)for(const p of s.parts)for(const c of p.chapters)for(const l of c.lessons)for(const q of l.q){
+    if(corrections[q.id])Object.assign(q,corrections[q.id]);
+  }
 })();
