@@ -361,6 +361,11 @@ footer .linkbtn{font-size:13px}
 .setting-row .pill.on{background:#0B67D1;color:#fff;border-color:#0B67D1}
 :root[data-calm="true"] *, :root[data-calm="true"] *::before, :root[data-calm="true"] *::after{animation:none!important;transition:none!important}
 :root[data-calm="true"] .hm-stats, :root[data-calm="true"] .hm-level, :root[data-calm="true"] .xp, :root[data-calm="true"] #fx{display:none!important}
+
+.projection-mode .q{font-size:clamp(25px,3vw,40px);line-height:1.7}
+.projection-mode .opt{font-size:clamp(21px,2.4vw,32px);line-height:1.7;min-height:64px}
+.projection-mode .passage{font-size:clamp(21px,2.1vw,30px);line-height:1.9}
+.projection-mode .quiz-meta{font-size:clamp(16px,1.5vw,22px)}
 </style>
 
 <script src="/count.js?v=2" defer></script>
@@ -377,6 +382,7 @@ footer .linkbtn{font-size:13px}
 <div id="fx" aria-hidden="true"></div>
 <script src="data/g3.js"></script>
 <script src="data/g6.js"></script>
+<script src="data/enrichment.js"></script>
 <script>
 /* ======================== البيانات: تُولَّد من كتب الوزارة وتُحسب إجاباتها آليًّا ======================== */
 const DATA=window.SJ_DATA||[];
@@ -789,11 +795,11 @@ function review(){
 function step(first){
   if(Q.i>=Q.list.length)return finish();
   const t=Q.list[Q.i];Q.ans=false;Q.hinted=false;
-  const intros={lesson:"نقرأ كل سؤال جيدًا. في هذه المحطة "+Q.hints+" تلميحات، وكل تلميح يحذف إجابة خاطئة.",chest:"تحدٍّ من دروس الفصل، يجمع ما تعلّمناه في المحطات!",castle:"لا تلميحات في القلعة، فهذا اختبار تجريبي يشبه «نافس».",daily:"خمسة أسئلة سريعة لمهمة اليوم. بالتوفيق!",review:"نراجع الأخطاء: نحتاج إجابتين صحيحتين في مراجعتين منفصلتين حتى نتأكد من الإتقان.",diagnostic:"أجب بهدوء. هذا التشخيص يساعدنا على اختيار نقطة بداية مناسبة، وليس اختبارًا رسميًا.",exam:"اختبار تجريبي بنمط «نافس»: لا تلميحات ولا تصحيح أثناء الاختبار، والنتيجة كاملة في النهاية. بالتوفيق!"};
+  const intros={lesson:"نقرأ كل سؤال جيدًا. في هذه المحطة "+Q.hints+" تلميحات، وكل تلميح يقترح طريقة للتفكير دون حذف الخيارات.",chest:"تحدٍّ من دروس الفصل، يجمع ما تعلّمناه في المحطات!",castle:"لا تلميحات في القلعة، فهذا اختبار تجريبي يشبه «نافس».",daily:"خمسة أسئلة سريعة لمهمة اليوم. بالتوفيق!",review:"نراجع الأخطاء: نحتاج إجابتين صحيحتين في مراجعتين منفصلتين حتى نتأكد من الإتقان.",diagnostic:"أجب بهدوء. هذا التشخيص يساعدنا على اختيار نقطة بداية مناسبة، وليس اختبارًا رسميًا.",exam:"اختبار تجريبي بنمط «نافس»: لا تلميحات ولا تصحيح أثناء الاختبار، والنتيجة كاملة في النهاية. بالتوفيق!"};
   const intro=first?say("happy",`<p>${intros[Q.mode]}</p>`):"";
   const aid=Q.mode==="exam"?`<div class="exam-bar"><span id="timer" aria-live="off">⏱️ ${fmtT(Q.end-Date.now())}</span><button class="linkbtn" onclick="examQuit()">إنهاء الاختبار</button></div><p>تمت الإجابة: ${Q.list.filter(x=>x.pick).length} من ${Q.list.length} · للمراجعة: ${Q.list.filter(x=>x.flag).length}</p><button class="go alt" id="exam-flag" aria-pressed="${!!t.flag}" onclick="toggleExamFlag()">${t.flag?"إلغاء علامة المراجعة":"⚑ ضع علامة للمراجعة"}</button><div class="quick-grid"><button class="go alt" ${Q.i===0?"disabled":""} onclick="examMove(-1)">السؤال السابق</button><button class="go alt" ${Q.i===Q.list.length-1?"disabled":""} onclick="examMove(1)">السؤال التالي</button></div><div role="group" aria-label="التنقل بين أسئلة الاختبار">${Q.list.map((x,i)=>`<button class="pill" type="button" aria-label="السؤال ${i+1}${x.pick?"، تمت الإجابة":"، لم تتم الإجابة"}${x.flag?"، للمراجعة":""}" ${i===Q.i?'aria-current="step"':""} onclick="examGo(${i})">${i+1}${x.flag?" ⚑":x.pick?" ✓":""}</button>`).join(" ")}</div>`:Q.mode==="castle"?`<p class="muted" style="text-align:center">🤖 لا تلميحات في القلعة؛ هذا وقت الاعتماد على النفس!</p>`:(Q.hints>0?`<button class="go alt" id="bb" onclick="hint()">💡 تلميح من الروبوت (${Q.hints})</button>`:`<p class="muted" style="text-align:center">انتهت التلميحات. ثقتي بك كبيرة!</p>`);
   show(`${intro}<div class="prog"><i style="width:${Q.i/Q.list.length*100}%"></i></div>
-  <div class="quiz-meta"><span>${Q.title} · سؤال ${Q.i+1} من ${Q.list.length}${Q.combo>=3?` · 🔥 ×${Q.combo}`:""}</span><span class="skill">مهارة: ${LES[t.lid]?.ls.t||"تدريب"}</span></div>
+  <div class="quiz-meta"><button class="pill" id="projection-toggle" type="button" aria-pressed="${document.documentElement.classList.contains('projection-mode')}" onclick="toggleProjection()">${document.documentElement.classList.contains('projection-mode')?"🖥️ إيقاف العرض الجماعي":"🖥️ عرض جماعي"}</button><span>${Q.title} · سؤال ${Q.i+1} من ${Q.list.length}${Q.combo>=3?` · 🔥 ×${Q.combo}`:""}</span><span class="skill">مهارة: ${LES[t.lid]?.ls.t||"تدريب"}</span></div>
   ${t.ctx?`<div class="plabel">لنقرأ جيدًا:</div><div class="passage"><div${isVoweled(t.ctx)?' class="naskh"':""}${visualContextA11y(t)}>${t.ctx}</div></div>`:""}
   <div class="card"><div class="q" id="question-text" tabindex="-1" dir="auto">${t.qhtml||qHtml(t.q)}</div></div>
   <div class="opts" role="${Q.mode==="exam"?"radiogroup":"group"}" aria-label="خيارات الإجابة">${t.o.map((o,k)=>`<button class="opt${Q.mode==="exam"&&t.pick===o.id?" picked":""}" id="o${k}" data-option-id="${o.id}" ${Q.mode==="exam"?`role="radio" aria-checked="${t.pick===o.id}" tabindex="${t.pick===o.id||(!t.pick&&k===0)?0:-1}" onkeydown="examOptionKey(event,${k})"`:""} dir="auto" onclick="ans(${k})"><span class="option-letter" aria-hidden="true">${["أ","ب","ج","د","هـ"][k]||k+1}</span><span${isVoweled(o.text)?' class="naskh"':""}>${o.text}</span></button>`).join("")}</div>
@@ -801,9 +807,30 @@ function step(first){
 }
 function hint(){
   if(Q.ans||Q.hinted||Q.hints<=0)return;
-  if(Q.list[Q.i].o.length<3){$("#ai").innerHTML=gx(say("think","هذا سؤال من خيارين، فلا تلميح فيه. التفكير أولًا ثم الاختيار!"));return;}Q.hinted=true;Q.hints--;
-  const t=Q.list[Q.i];const w=t.o.map((o,j)=>j).filter(j=>t.o[j].id!==t.c);const j=w[Math.floor(Math.random()*w.length)];
-  const b=$("#o"+j);b.disabled=true;b.classList.add("gone");$("#ai").innerHTML=gx(say("think","حذفتُ إجابة خاطئة. بقيت خيارات أقل!"));
+  const t=Q.list[Q.i],p=t.q;
+  let message="اقرأ السؤال وحدّد المطلوب، ثم قارن كل خيار بالمعطيات قبل الاختيار.";
+  if(/نمط|متتالية/.test(p))message="قارن بين الحدود المتتالية، وابحث عن قاعدة تتكرر قبل اختيار الإجابة.";
+  else if(/قرّب|تقريب/.test(p))message="حدّد منزلة التقريب المطلوبة، ثم انظر إلى الرقم الذي يقع على يمينها مباشرة.";
+  else if(/كسر|كسور|البسط|المقام/.test(p))message="فكّر في معنى البسط والمقام، ويمكنك رسم الأجزاء أو كتابة خطواتك.";
+  else if(t.ctx&&!/🟦|⬜/.test(t.ctx))message="عد إلى النص وابحث عن العبارة التي تساعدك على تبرير اختيارك.";
+  else if(/مساحة|محيط/.test(p))message="حدّد هل المطلوب مساحة الشكل أم طول حدوده، ثم اختر العلاقة المناسبة.";
+  Q.hinted=true;Q.hints--;$("#ai").innerHTML=gx(say("think",message));
+}
+function toggleProjection(){
+  const enabled=document.documentElement.classList.toggle("projection-mode"),b=document.getElementById("projection-toggle");
+  if(b){b.setAttribute("aria-pressed",String(enabled));b.textContent=enabled?"🖥️ إيقاف العرض الجماعي":"🖥️ عرض جماعي";}
+}
+function distractorHelp(t,selected){
+  if(!selected||selected.id===t.c)return "";
+  if(typeof selected.feedback==="string"&&selected.feedback.trim())return `<div class="learn"><b>تحليل الخيار المختار</b><p>${escQ(selected.feedback)}</p></div>`;
+  const prompt=String(t.q).replace(/[⁦-⁩]/g,"").trim();
+  const m=prompt.match(/^ما (محيط|مساحة) مستطيل طوله (\d+) سم وعرضه (\d+) سم(?: \(بالسنتيمتر المربع\))؟$/);
+  const number=o=>Number(String(o?.text||"").replace(/[⁦-⁩]/g,"").trim());
+  if(m){const area=Number(m[2])*Number(m[3]),perimeter=2*(Number(m[2])+Number(m[3])),chosen=number(selected),correct=number(t.o.find(o=>o.id===t.c));
+    if(area!==perimeter&&m[1]==="محيط"&&correct===perimeter&&chosen===area)return '<div class="learn"><b>تحليل الخيار المختار</b><p>هذا الخيار يساوي المساحة، لكن المطلوب هو المحيط: مجموع أطوال الأضلاع.</p></div>';
+    if(area!==perimeter&&m[1]==="مساحة"&&correct===area&&chosen===perimeter)return '<div class="learn"><b>تحليل الخيار المختار</b><p>هذا الخيار يساوي المحيط، لكن المطلوب هو المساحة: الطول مضروبًا في العرض.</p></div>';
+  }
+  return "";
 }
 function reportQuestion(){
   const fb=document.getElementById("fb");if(!fb||document.getElementById("report-category"))return;
@@ -843,7 +870,7 @@ function ans(k){
   const help=feedbackHelp(t,ok);const tip=help?`<div class="learn"><b>🤖 ${help.title}</b><p>${help.text}</p></div>`:"";
   const correctText=t.o.find(o=>o.id===t.c)?.text||"";
   const canAdd=!ok&&Q.mode==="lesson"&&LES[t.lid].ls.q.some((_,i)=>!Q.list.some(x=>x.key===t.lid+"#"+i));
-  $("#fb").innerHTML=gx(`<div class="feedback ${ok?"ok":"no"}">${ok?(Q.combo>=3?"رائع! 🔥 سلسلة إجابات صحيحة":"إجابة صحيحة! 🎉"):"ليست صحيحة. الإجابة الصحيحة: <span dir=\"auto\">"+correctText+"</span>"}</div>${tip}${canAdd?`<button class="go alt" id="extra-practice" type="button" onclick="practiceAnother()">تدرّب على سؤال آخر من الدرس</button><p class="fine">سيُضاف سؤال إلى هذه الجولة ويُحسب ضمن نتيجتها.</p><p id="extra-note" role="status"></p>`:""}<button class="go" onclick="Q.i++;step()">${Q.i===Q.list.length-1?"النتيجة":"السؤال التالي"}</button><button class="linkbtn" type="button" onclick="reportQuestion()">⚑ الإبلاغ عن مشكلة في السؤال</button>`);
+  $("#fb").innerHTML=gx(`<div class="feedback ${ok?"ok":"no"}">${ok?(Q.combo>=3?"رائع! 🔥 سلسلة إجابات صحيحة":"إجابة صحيحة! 🎉"):"ليست صحيحة. الإجابة الصحيحة: <span dir=\"auto\">"+correctText+"</span>"}</div>${tip}${distractorHelp(t,selected)}${canAdd?`<button class="go alt" id="extra-practice" type="button" onclick="practiceAnother()">تدرّب على سؤال آخر من الدرس</button><p class="fine">سيُضاف سؤال إلى هذه الجولة ويُحسب ضمن نتيجتها.</p><p id="extra-note" role="status"></p>`:""}<button class="go" onclick="Q.i++;step()">${Q.i===Q.list.length-1?"النتيجة":"السؤال التالي"}</button><button class="linkbtn" type="button" onclick="reportQuestion()">⚑ الإبلاغ عن مشكلة في السؤال</button>`);
 }
 function practiceAnother(){if(!Q||Q.mode!=="lesson"||!Q.ans)return;const t=Q.list[Q.i];if(t.extraQueued)return;const l=LES[t.lid]?.ls;if(!l)return;const candidates=l.q.map((_,i)=>i).filter(i=>!Q.list.some(x=>x.key===t.lid+"#"+i));if(!candidates.length)return;const index=sh(candidates)[0];Q.list.splice(Q.i+1,0,mkQ(t.lid,index));t.extraQueued=true;const b=document.getElementById("extra-practice"),note=document.getElementById("extra-note");if(b)b.disabled=true;if(note)note.textContent="أُضيف سؤال جديد. اضغط «السؤال التالي» للمتابعة.";const next=document.querySelector('#fb button[onclick="Q.i++;step()"]');if(next)next.textContent="السؤال التالي";}
 function finish(){
@@ -923,7 +950,7 @@ function examFinish(timeUp){
   const byC={};Q.list.filter(x=>x.pick).forEach(x=>{const c=LES[x.lid].c;const k=c.id;byC[k]=byC[k]||{n:c.n,a:0,o:0};byC[k].a++;if(x.ok)byC[k].o++});
   const rows=Object.values(byC).sort((a,b)=>a.o/a.a-b.o/b.a).map(c=>{const p=Math.round(c.o/c.a*100);return `<div class="row"><span><b>${c.n}</b><small>${c.o} من ${c.a}</small><span class="hm-gbar" style="margin-top:4px"><i style="width:${p}%"></i></span></span><b>${p}%</b></div>`}).join("")||'<p class="muted">لم تتم الإجابة عن أي سؤال، فلا يوجد تحليل للمجالات.</p>';
   const wrong=Q.list.filter(x=>!x.ok);
-  const rev=wrong.map((x,i)=>{const c=x.o.find(o=>o.id===x.c),p=x.o.find(o=>o.id===x.pick),help=feedbackHelp(x,false);return `<details class="card exam-rev"><summary><b>${i+1}.</b> <span dir="auto">${x.qhtml||qHtml(x.q)}</span></summary>${x.ctx?`<div class="passage" style="margin-top:8px"><div${visualContextA11y(x)}>${x.ctx}</div></div>`:""}<p>✅ الصحيح: <b dir="auto">${c?c.text:""}</b></p>${p?`<p>✖️ إجابتي: <span dir="auto">${p.text}</span></p>`:"<p>⏳ لم تتم الإجابة</p>"}${help?`<div class="learn"><b>${help.title}</b><p>${help.text}</p></div>`:""}</details>`}).join("");
+  const rev=wrong.map((x,i)=>{const c=x.o.find(o=>o.id===x.c),p=x.o.find(o=>o.id===x.pick),help=feedbackHelp(x,false);return `<details class="card exam-rev"><summary><b>${i+1}.</b> <span dir="auto">${x.qhtml||qHtml(x.q)}</span></summary>${x.ctx?`<div class="passage" style="margin-top:8px"><div${visualContextA11y(x)}>${x.ctx}</div></div>`:""}<p>✅ الصحيح: <b dir="auto">${c?c.text:""}</b></p>${p?`<p>✖️ إجابتي: <span dir="auto">${p.text}</span></p>`:"<p>⏳ لم تتم الإجابة</p>"}${help?`<div class="learn"><b>${help.title}</b><p>${help.text}</p></div>`:""}${distractorHelp(x,p)}</details>`}).join("");
   const lvl=Q.list.some(x=>!x.pick)?"اختبار غير مكتمل":r>=0.85?"متقدّم 🌟":r>=0.65?"متمكّن 👍":r>=0.45?"قريب من التمكّن 💪":"يحتاج إلى دعم 🤝";
   show(`${say(r>=0.5?"happy":"sad",`<b>${timeUp&&Q.i<n?"انتهى الوقت! ":""}نتيجة الاختبار التجريبي</b><p>${b.n} · ${GN[b.g]}</p>`)}
   <div class="big-score">${s} / ${n}</div>
@@ -1044,7 +1071,7 @@ function about(){
   <div class="card"><h2>📚 المحتوى وعدد الأسئلة</h2><p><b>المجموع: ${cnt(TOTALQ,"سؤال")}</b> مرتبة بحسب الكتب والأجزاء والفصول والدروس.</p><ul>${rows}</ul>
   <p class="fine">تتبع الخريطة فهرس كتب وزارة التعليم (طبعة 1448هـ). أسئلة الرياضيات تُراجَع حسابيًا وتُحسب إجاباتها آليًا بالحاسوب، مع استمرار الحاجة إلى مراجعة المحتوى تربويًا. أما أسئلة العلوم فكُتبت من صفحات «ملخّص مصوّر» في مراجعة كل درس بكتاب الطالب. وأسئلة لغتي كُتبت على المهارات المعلنة في «دليل الوحدة» (الصف الثالث) و«فهرس المحتويات» (الصف السادس)، ونصوص القراءة فيها أصلية. وهي أسئلة أصلية على نمط مهارات الدروس، وليست منسوخة من الكتب ولا من اختبارات رسمية.</p></div>
   <div class="card"><h2>🗺️ كيف تعمل الرحلة؟</h2><ul><li><b>المحطات:</b> كل درس محطة فيها 6 أسئلة تتغير في كل مرة، ونجوم حسب نتيجتك.</li><li><b>صندوق الفصل 🎁:</b> تحدٍّ شامل من دروس الفصل.</li><li><b>القلعة 🏰:</b> اختبار تجريبي بلا تلميحات في نهاية كل جزء.</li><li><b>مهمة اليوم 🎯</b> و<b>دفتر الأخطاء 📒</b> و<b>تقدّمي 📈</b> للمتابعة.</li></ul>
-  <p class="fine">«المساعد التعليمي» يقترح محطتك التالية ويحذف إجابة خاطئة عند طلب التلميح. يعمل بقواعد برمجية بسيطة على جهازك، ولا يُرسل أي معلومات.</p></div>
+  <p class="fine">«المساعد التعليمي» يقترح محطتك التالية ويعرض تلميحًا للتفكير عند الطلب. يعمل بقواعد برمجية بسيطة على جهازك، ولا يُرسل أي معلومات.</p></div>
   <div class="card"><h2>🔒 الخصوصية</h2><ul><li>لا يطلب التطبيق اسمًا حقيقيًا ولا بريدًا ولا أي حساب، ولا يعرض إعلانات أو مشتريات. يمكن استخدام أسماء مستعارة اختيارية للملفات المحلية.</li><li>يستخدم التطبيق Cloudflare Web Analytics على عنوان GitHub وVercel Web Analytics على عنوان Vercel لقياس الزيارات، ويحترم إعداد «عدم التتبّع» في المتصفح. قد يعالج مقدمو الاستضافة والتحليلات بيانات اتصال تقنية؛ راجعوا <a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener noreferrer">سياسة خصوصية Cloudflare</a> و<a href="https://vercel.com/legal/privacy-policy" target="_blank" rel="noopener noreferrer">سياسة خصوصية Vercel</a>.</li><li>تُحفظ الإجابات والتقدّم ودفتر الأخطاء على هذا الجهاز. قد يُفقد التقدّم عند مسح بيانات المتصفح؛ يمكن تنزيل نسخة احتياطية من ملخّص الأسرة.</li><li>يفتح زر «الإبلاغ عن مشكلة» تطبيق البريد برسالة فيها بيانات السؤال. راجعوا الرسالة قبل الإرسال؛ قد يظهر عنوان بريد المرسل للمطوّر.</li><li>يمسح الزر أدناه تقدّم الملف الحالي فقط، ولا يمسح الملفات الأخرى أو النسخ الاحتياطية التي حفظتموها بأنفسكم.</li></ul>
   <p class="fine">قد يسجّل مزوّد استضافة الصفحة زيارات تقنية عامة كأي موقع إلكتروني، وليس للتطبيق وصول إليها. يعمل التطبيق دون إنترنت بعد أول تشغيل.${APP.privacyPage?` <a href="privacy.html">صفحة الخصوصية الكاملة</a>`:""}</p></div>
   <div class="card"><h2>⚠️ إخلاء المسؤولية</h2><ul><li>تطبيق تعليمي مجتمعي مستقل، وليس تابعًا لهيئة تقويم التعليم والتدريب ولا لوزارة التعليم، ولا معتمدًا منهما.</li><li>اسم «نافس» يُستخدم لوصف نوع الاختبارات فقط.</li><li>جميع الأسئلة من إعداد مطوّر التطبيق على نمط المهارات المعلنة، وهي ليست أسئلة رسمية ولا تتنبأ بأسئلة الاختبار الفعلي.</li><li>النجوم والنقاط للتدريب فقط، وليست تقييمًا رسميًا لمستوى الطالب.</li><li>بذلنا جهدنا للدقة، لكن قد توجد أخطاء أو صياغات تحتاج إلى تحسين. نوصي بأن يراجع المعلمون والمعلمات المحتوى، ويمكن الإبلاغ عن السؤال من زر «الإبلاغ عن مشكلة» أثناء التدريب، فيُفتح البريد برسالة جاهزة فيها بيانات السؤال.</li></ul></div>

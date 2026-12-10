@@ -5,6 +5,7 @@ const root=path.join(__dirname,"..","skills-journey");const errors=[],warn=[];
 const ctx={window:{}};vm.createContext(ctx);
 const files=fs.readdirSync(path.join(root,"data")).filter(f=>/^g\d+\.js$/.test(f)).sort((a,b)=>parseInt(a.slice(1))-parseInt(b.slice(1)));
 for(const f of files){try{vm.runInContext(fs.readFileSync(path.join(root,"data",f),"utf8"),ctx,{filename:f})}catch(e){errors.push(`${f}: لا يمكن قراءة الملف (${e.message})`)}}
+try{vm.runInContext(fs.readFileSync(path.join(root,"data/enrichment.js"),"utf8"),ctx,{filename:"enrichment.js"})}catch(e){errors.push("enrichment.js: "+e.message)}
 const D=ctx.window.SJ_DATA||[];if(!D.length)errors.push("لا توجد بيانات");
 const ids=new Set(),lids=new Set();let nQ=0,nL=0;
 const strip=t=>String(t||"").replace(/[ً-ْـ⁦-⁩]/g,"").replace(/\s+/g," ").trim();
@@ -30,7 +31,7 @@ const gendered=["اختاري","أجيبي","ابدئي","أكملي","اضغط�
 gendered.forEach(w=>{if(ui.includes(w))errors.push(`صيغة خطاب غير محايدة في الواجهة: «${w}»`)});
 const sw=fs.readFileSync(path.join(root,"sw.js"),"utf8");
 files.forEach(f=>{if(!sw.includes(`./data/${f}`))errors.push(`sw.js لا يخزّن data/${f} للعمل دون اتصال`)});
-(html.match(/<script src="([^"]+)"/g)||[]).forEach(t=>{const f=t.match(/src="([^"]+)"/)[1];if(!/^https?:/.test(f)&&!fs.existsSync(path.join(root,f)))errors.push(`ملف مفقود: ${f}`)});
+(html.match(/<script src="([^"]+)"/g)||[]).forEach(t=>{const f=t.match(/src="([^"]+)"/)[1];if(!/^https?:/.test(f)&&!fs.existsSync(f.startsWith("/")?path.join(root,"..",f.split(/[?#]/)[0].slice(1)):path.join(root,f.split(/[?#]/)[0])))errors.push(`ملف مفقود: ${f}`)});
 console.log(`الصفوف: ${D.map(g=>g.g).join("، ")} · الدروس: ${nL} · الأسئلة: ${nQ}`);
 if(errors.length){console.error(`❌ ${errors.length} خطأ:`);errors.slice(0,200).forEach(e=>console.error(" - "+e));process.exit(1)}
 console.log("✅ لا أخطاء");
