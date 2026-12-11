@@ -799,7 +799,7 @@ function escQ(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
 function isVoweled(s){s=String(s||"");const h=(s.match(/[\u064B-\u0652]/g)||[]).length,l=(s.match(/[\u0621-\u064A]/g)||[]).length;return h>=3&&l>0&&h/l>=0.25}
 function qHtml(text){const x=escQ(text);if(/[0-9٠-٩]/.test(x)&&(/[×÷−+=<>]/.test(x)||/أكمل النمط|قارن مستعملًا|أوجد قيمة|أوجد ناتج|احسب/.test(x)))return `<bdi class="mathrtl" dir="rtl">${x}</bdi>`;return `<bdi dir="auto"${isVoweled(text)?' class="naskh"':""}>${x}</bdi>`}
 function visualContextA11y(t){const ctx=String(t.ctx||"");if(t.q==="ما الكسر الذي يمثل الجزء الملوّن من الشكل؟"){const colored=(ctx.match(/🟦/g)||[]).length,empty=(ctx.match(/⬜/g)||[]).length;if(colored&&empty)return ` role="img" aria-label="عدد الأجزاء الملوّنة بالأزرق ${colored}، وعدد الأجزاء غير الملوّنة ${empty}"`;}if(t.q==="كل مربع في الشكل مساحته وحدة مربعة واحدة. ما مساحة الشكل؟"){const rows=ctx.split(/<br\s*\/?>/i).map(row=>(row.match(/🟦/g)||[]).length);if(rows.length&&rows[0]>0&&rows.every(x=>x===rows[0]))return ` role="img" aria-label="عدد الصفوف ${rows.length}، وعدد المربعات المتساوية في كل صف ${rows[0]}"`;}return "";}
-function mkQ(id,i){const l=LES[id].ls,it=l.q[i];const o=sh(it.options);return{id:it.id,q:it.prompt,qhtml:qHtml(it.prompt),o,c:it.correctOptionId,ctx:it.context||"",explanation:it.explanation||"",lid:id,key:id+"#"+i}}
+function mkQ(id,i){const l=LES[id].ls,it=l.q[i];const o=sh(it.options);return{id:it.id,q:it.prompt,qhtml:qHtml(it.prompt),o,c:it.correctOptionId,ctx:it.context||"",explanation:it.explanation||"",hint:it.hint||"",lid:id,key:id+"#"+i}}
 function pickFrom(ids,n){const pool=[];ids.forEach(id=>LES[id].ls.q.forEach((_,i)=>pool.push([id,i])));return sh(pool).slice(0,n).map(x=>mkQ(x[0],x[1]))}
 function startQuiz(o){Q=Object.assign({i:0,score:0,by:{},combo:0,best:0},o);step(true)}
 function startLesson(id){P.last=id;P.grade=LES[id].bk.g;save();const l=LES[id].ls,n=Math.min(6,l.q.length);
@@ -833,7 +833,8 @@ function hint(){
   if(Q.ans||Q.hinted||Q.hints<=0)return;
   const t=Q.list[Q.i],p=t.q;
   let message="اقرأ السؤال وحدّد المطلوب، ثم قارن كل خيار بالمعطيات قبل الاختيار.";
-  if(/نمط|متتالية/.test(p))message="قارن بين الحدود المتتالية، وابحث عن قاعدة تتكرر قبل اختيار الإجابة.";
+  if(t.hint)message=t.hint;
+  else if(/نمط|متتالية/.test(p))message="قارن بين الحدود المتتالية، وابحث عن قاعدة تتكرر قبل اختيار الإجابة.";
   else if(/قرّب|تقريب/.test(p))message="حدّد منزلة التقريب المطلوبة، ثم انظر إلى الرقم الذي يقع على يمينها مباشرة.";
   else if(/كسر|كسور|البسط|المقام/.test(p))message="فكّر في معنى البسط والمقام، ويمكنك رسم الأجزاء أو كتابة خطواتك.";
   else if(t.ctx&&!/🟦|⬜/.test(t.ctx))message="عد إلى النص وابحث عن العبارة التي تساعدك على تبرير اختيارك.";
