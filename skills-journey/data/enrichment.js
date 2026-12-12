@@ -316,6 +316,7 @@
       keyed.forEach((option,i)=>Object.assign(option,{text:choices[i][0],feedback:choices[i][1]}));
     }
     if(q.id==="6ar-p1-c4-l1-q008"){
+      q.context=l.q[0].context;
       const choices=[["مبتسمة الوجه وتعتذر بصدق",""],["تحب القراءة وتساعد زميلاتها","يذكر الخيار اهتمامًا وسلوكًا دون صفة ظاهرة."],["هادئة الطباع وتساعد زميلاتها","يدل الخيار على طبع وسلوك دون صفة ظاهرة."],["مبتسمة الوجه وفي الصف السادس","الصف الدراسي معلومة عنها، وليس صفة خُلُقية."]];
       const keyed=[q.options.find(option=>option.id===q.correctOptionId),...q.options.filter(option=>option.id!==q.correctOptionId)];
       keyed.forEach((option,i)=>Object.assign(option,{text:choices[i][0],feedback:choices[i][1]}));
