@@ -32,6 +32,22 @@
   }
   // توضيح أن السؤالين عن الاسم النكرة؛ الاسم المعرّف بـ«ال» لا يُنوَّن.
   const corrections={
+    "3ar-p1-c3-l1-q002":{"hint":"ابحث عن علامة الكسرتين (ٍ)، فقد تجتمع مع الشدّة على الحرف نفسه.","explanation":"كلمة «كرسيٍّ» فيها تنوين كسر على الياء المشددة. الشدّة والتنوين علامتان مختلفتان."},
+    "3ar-p1-c3-l1-q005":{"explanation":"كلمة «كرسيٌّ» فيها تنوين ضم. وعلى الياء أيضًا شدّة تدل على تضعيفها."},
+    "3ar-p1-c3-l1-q006":{"explanation":"في «صَفّ» الشدّة على الفاء، فهي الحرف المضعّف."},
+    "6ar-p2-c1-l2-q003":{"prompt":"كيف تُرسم الألف اللينة في آخر «مستشفى»؟","explanation":"تُرسم على صورة الياء غير المنقوطة (ى)، وتُنطق ألفًا."},
+    "6ar-p2-c1-l2-q005":{"prompt":"كيف تُرسم الألف اللينة في آخر «حتى»؟","explanation":"تُكتب «حتى» بألف مقصورة (ى)."},
+    "6ar-p2-c1-l2-q007":{"prompt":"أيّ الكلمات الآتية تنتهي بألف لينة مرسومة على صورة (ى)؟","explanation":"تُكتب «بلى» بألف مقصورة، وصوت الحرف الأخير صوت ألف."},
+    "6ar-p2-c1-l2-q009":{"prompt":"أكمل الجواب عن سؤال «أليس الكتاب مفيدًا؟»: «___، هو مفيد».","hint":"اختر أداة الجواب التي تُثبت الفائدة بعد السؤال المنفي، وانتبه إلى رسم آخرها.","explanation":"نستعمل «بلى» لإثبات ما نُفي في السؤال، وتُكتب بألف مقصورة (ى)."},
+    "6ar-p2-c1-l2-q011":{"prompt":"أيّ الكلمات الآتية تنتهي بألف لينة مرسومة على صورة (ى)؟","explanation":"تنتهي «مرمى» بألف مقصورة تُنطق ألفًا."},
+    "3ma-p1-c4-l3-q003":{"hint":"عدّ بالقفز أربع وحدات كل مرة، وتوقّف عند 36.","explanation":"نحتاج تسع مجموعات من 4 لنصل إلى 36، لأن 4 × 9 = 36."},
+    "3ma-p1-c4-l3-q002":{"prompt":"إذا كان ⁦7 × 4 = 28⁩، فما ناتج ⁦4 × 7⁩؟","explanation":"عند تبديل العاملين يبقى حاصل الضرب 28."},
+    "3ma-p1-c4-l3-q004":{"prompt":"إذا كان ⁦2 × 4 = 8⁩، فما ناتج ⁦4 × 2⁩؟","explanation":"عند تبديل العاملين يبقى حاصل الضرب 8."},
+    "3ma-p1-c4-l3-q008":{"prompt":"إذا كان ⁦5 × 4 = 20⁩، فما ناتج ⁦4 × 5⁩؟","explanation":"عند تبديل العاملين يبقى حاصل الضرب 20."},
+    "3ma-p1-c4-l3-q010":{"prompt":"إذا كان ⁦9 × 4 = 36⁩، فما ناتج ⁦4 × 9⁩؟","explanation":"عند تبديل العاملين يبقى حاصل الضرب 36."},
+    "3ma-p1-c4-l3-q012":{"prompt":"إذا كان ⁦10 × 4 = 40⁩، فما ناتج ⁦4 × 10⁩؟","explanation":"عند تبديل العاملين يبقى حاصل الضرب 40."},
+    "3ma-p1-c4-l3-q015":{"prompt":"إذا كان ⁦6 × 4 = 24⁩، فما ناتج ⁦4 × 6⁩؟","explanation":"عند تبديل العاملين يبقى حاصل الضرب 24."},
+    "3ma-p1-c4-l3-q016":{"prompt":"إذا كان ⁦3 × 4 = 12⁩، فما ناتج ⁦4 × 3⁩؟","explanation":"عند تبديل العاملين يبقى حاصل الضرب 12."},
     "3ar-p1-c2-l5-q001":{"hint":"اجمع بين ما قالته لينا لجدّها وما نصحها به.","explanation":"عبّرت لينا عن حب الوطن، وبيّن الجدّ أن العمل والاجتهاد وسيلتان لخدمته."},
     "3ar-p1-c2-l5-q005":{"prompt":"ماذا تقصد لينا بقولها إن الوطن «بيتُنا الكبيرُ»؟","hint":"فكّر في الشعور الذي تعبّر عنه لينا حين تشبّه الوطن بالبيت.","explanation":"تشبّه لينا الوطن بالبيت لتبيّن انتماءها إليه وأنه يجمع الناس كما يجمع البيت أهله."},
     "6ar-p2-c1-l1-q002":{"prompt":"كيف تكتب تنوين الفتح في كلمة «فتى» إذا وضعته على الحرف السابق للألف المقصورة؟","explanation":"بهذه الطريقة يُكتب التنوين على التاء قبل الألف المقصورة: «فتًى»."},
@@ -327,6 +343,49 @@
   };
   for(const g of window.SJ_DATA)for(const s of g.subjects)for(const p of s.parts)for(const c of p.chapters)for(const l of c.lessons)for(const q of l.q){
     if(corrections[q.id])Object.assign(q,corrections[q.id]);
+    if(q.id==="6ar-p2-c1-l2-q003"||q.id==="6ar-p2-c1-l2-q005"){
+      q.options.find(option=>option.id===q.correctOptionId).text="على صورة الياء من دون نقطتين (ى)";
+    }
+    if(q.id==="6ar-p2-c1-l2-q009"){
+      const choices=[["بلى",""],["بلا","الصواب في أداة الجواب هو «بلى» بالألف المقصورة."],["بل","«بل» حرف يفيد الإضراب، ولا يصلح هنا جوابًا مستقلًا لإثبات الفائدة."],["لا","تدلّ «لا» هنا على نفي الفائدة، والجملة التالية تثبتها."]];
+      const keyed=[q.options.find(option=>option.id===q.correctOptionId),...q.options.filter(option=>option.id!==q.correctOptionId)];
+      keyed.forEach((option,i)=>Object.assign(option,{text:choices[i][0],feedback:choices[i][1]}));
+    }
+    if(q.id==="3ma-p1-c4-l3-q002"){
+      const choices=[["28",""],["11","هذا ناتج جمع العاملين، والمطلوب حاصل ضربهما."],["32","هذا ناتج إضافة مجموعة أخرى من أربعة."],["24","هذا الناتج أقل من المطلوب بمقدار مجموعة واحدة من أربعة."]];
+      const keyed=[q.options.find(option=>option.id===q.correctOptionId),...q.options.filter(option=>option.id!==q.correctOptionId)];
+      keyed.forEach((option,i)=>Object.assign(option,{text:choices[i][0],feedback:choices[i][1]}));
+    }
+    if(q.id==="3ma-p1-c4-l3-q004"){
+      const choices=[["8",""],["6","هذا ناتج جمع العاملين، والمطلوب حاصل ضربهما."],["16","16 يساوي أربع مجموعات من 4. المطلوب مجموعتان."],["12","12 يساوي ثلاث مجموعات من 4. المطلوب مجموعتان."]];
+      const keyed=[q.options.find(option=>option.id===q.correctOptionId),...q.options.filter(option=>option.id!==q.correctOptionId)];
+      keyed.forEach((option,i)=>Object.assign(option,{text:choices[i][0],feedback:choices[i][1]}));
+    }
+    if(q.id==="3ma-p1-c4-l3-q008"){
+      const choices=[["20",""],["9","هذا ناتج جمع العاملين، والمطلوب حاصل ضربهما."],["24","هذا ناتج إضافة مجموعة أخرى من أربعة."],["16","هذا الناتج أقل من المطلوب بمقدار مجموعة واحدة من أربعة."]];
+      const keyed=[q.options.find(option=>option.id===q.correctOptionId),...q.options.filter(option=>option.id!==q.correctOptionId)];
+      keyed.forEach((option,i)=>Object.assign(option,{text:choices[i][0],feedback:choices[i][1]}));
+    }
+    if(q.id==="3ma-p1-c4-l3-q010"){
+      const choices=[["36",""],["13","هذا ناتج جمع العاملين، والمطلوب حاصل ضربهما."],["40","هذا ناتج إضافة مجموعة أخرى من أربعة."],["32","هذا الناتج أقل من المطلوب بمقدار مجموعة واحدة من أربعة."]];
+      const keyed=[q.options.find(option=>option.id===q.correctOptionId),...q.options.filter(option=>option.id!==q.correctOptionId)];
+      keyed.forEach((option,i)=>Object.assign(option,{text:choices[i][0],feedback:choices[i][1]}));
+    }
+    if(q.id==="3ma-p1-c4-l3-q012"){
+      const choices=[["40",""],["14","هذا ناتج جمع العاملين، والمطلوب حاصل ضربهما."],["44","هذا ناتج إضافة مجموعة أخرى من أربعة."],["36","هذا الناتج أقل من المطلوب بمقدار مجموعة واحدة من أربعة."]];
+      const keyed=[q.options.find(option=>option.id===q.correctOptionId),...q.options.filter(option=>option.id!==q.correctOptionId)];
+      keyed.forEach((option,i)=>Object.assign(option,{text:choices[i][0],feedback:choices[i][1]}));
+    }
+    if(q.id==="3ma-p1-c4-l3-q015"){
+      const choices=[["24",""],["10","هذا ناتج جمع العاملين، والمطلوب حاصل ضربهما."],["28","هذا ناتج إضافة مجموعة أخرى من أربعة."],["20","هذا الناتج أقل من المطلوب بمقدار مجموعة واحدة من أربعة."]];
+      const keyed=[q.options.find(option=>option.id===q.correctOptionId),...q.options.filter(option=>option.id!==q.correctOptionId)];
+      keyed.forEach((option,i)=>Object.assign(option,{text:choices[i][0],feedback:choices[i][1]}));
+    }
+    if(q.id==="3ma-p1-c4-l3-q016"){
+      const choices=[["12",""],["7","هذا ناتج جمع العاملين، والمطلوب حاصل ضربهما."],["16","هذا ناتج إضافة مجموعة أخرى من أربعة."],["8","هذا ناتج مجموعتين من أربعة، والمطلوب ثلاث مجموعات."]];
+      const keyed=[q.options.find(option=>option.id===q.correctOptionId),...q.options.filter(option=>option.id!==q.correctOptionId)];
+      keyed.forEach((option,i)=>Object.assign(option,{text:choices[i][0],feedback:choices[i][1]}));
+    }
     if(q.id==="3ar-p1-c2-l5-q005")q.context=l.q[0].context;
     if(q.id==="3ar-p1-c2-l5-q005"){
       const choices=[["أنها تنتمي إلى وطن يجمعها مع أهله",""],["أن جميع الناس يسكنون في منزل واحد","البيت في العبارة تشبيه، والناس يسكنون بيوتًا مختلفة."],["أنها تريد بناء بيت أكبر لجدّها","تتحدث لينا عن حب الوطن، ولم تذكر بناء منزل."],["أنها تقصد البيت الذي يسكن فيه جدّها","قالت «وطني» قبل عبارة «بيتُنا الكبير»، فهي تقصد الوطن."]];
