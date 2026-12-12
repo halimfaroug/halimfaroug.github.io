@@ -353,7 +353,7 @@
   for(const g of window.SJ_DATA)for(const s of g.subjects)for(const p of s.parts)for(const c of p.chapters)for(const l of c.lessons)for(const q of l.q){
     if(corrections[q.id])Object.assign(q,corrections[q.id]);
     if(l.id==="3ma-p1-c4-l4"){
-      q.prompt=q.prompt.replace(/ كم ريالًا دفع(?: ثمنًا لها)?؟(?= ما المعلومة)/,"");
+      q.prompt=q.prompt.replace(/ كم ريالًا دفع(?: ثمنًا لها)?؟(?= ما المعلومة)/," لحساب الثمن الكلي،");
     }
     if(q.id==="3ar-p1-c3-l2-q012"){
       const choices=[["ما أطولَ الشجرةَ!",""],["الشجرةُ طويلةٌ.","هذه جملة وصف، وليست على صيغة التعجّب."],["هل الشجرةُ طويلةٌ؟","هذه صيغة سؤال عن طول الشجرة."],["الشجرةُ أطولُ من السياجِ.","تُقارن الجملة بين طول الشجرة والسياج."]];
