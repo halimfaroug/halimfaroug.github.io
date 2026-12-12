@@ -32,6 +32,20 @@
   }
   // توضيح أن السؤالين عن الاسم النكرة؛ الاسم المعرّف بـ«ال» لا يُنوَّن.
   const corrections={
+    "3ar-p1-c2-l5-q001":{"hint":"اجمع بين ما قالته لينا لجدّها وما نصحها به.","explanation":"عبّرت لينا عن حب الوطن، وبيّن الجدّ أن العمل والاجتهاد وسيلتان لخدمته."},
+    "3ar-p1-c2-l5-q005":{"prompt":"ماذا تقصد لينا بقولها إن الوطن «بيتُنا الكبيرُ»؟","hint":"فكّر في الشعور الذي تعبّر عنه لينا حين تشبّه الوطن بالبيت.","explanation":"تشبّه لينا الوطن بالبيت لتبيّن انتماءها إليه وأنه يجمع الناس كما يجمع البيت أهله."},
+    "6ar-p2-c1-l1-q002":{"prompt":"كيف تكتب تنوين الفتح في كلمة «فتى» إذا وضعته على الحرف السابق للألف المقصورة؟","explanation":"بهذه الطريقة يُكتب التنوين على التاء قبل الألف المقصورة: «فتًى»."},
+    "6ar-p2-c1-l1-q004":{"hint":"لاحظ ما قبل الهمزة في «سماء». هل توجد ألف قبلها؟","explanation":"في «سماءً» نضع تنوين الفتح على الهمزة، ولا نضيف ألفًا بعدها لأنها مسبوقة بألف."},
+    "6ar-p2-c1-l1-q005":{"explanation":"«فتى» اسم مقصور؛ ينتهي بألف لازمة تُرسم هنا على صورة الياء غير المنقوطة."},
+    "3ma-p1-c4-l2-q001":{"hint":"كم مجموعة من اثنين تحتاج حتى تصل إلى 14؟","explanation":"سبع مجموعات من اثنين تساوي 14، أي 2 × 7 = 14."},
+    "3ma-p1-c4-l2-q002":{"prompt":"إذا كان ⁦3 × 2 = 6⁩، فما ناتج ⁦2 × 3⁩؟","explanation":"بتبديل ترتيب العاملين يبقى الناتج نفسه: 3 × 2 = 2 × 3 = 6."},
+    "3ma-p1-c4-l2-q004":{"prompt":"إذا كان ⁦4 × 2 = 8⁩، فما ناتج ⁦2 × 4⁩؟","explanation":"بتبديل ترتيب العاملين يبقى الناتج نفسه: 4 × 2 = 2 × 4 = 8."},
+    "3ma-p1-c4-l2-q006":{"prompt":"إذا كان ⁦5 × 2 = 10⁩، فما ناتج ⁦2 × 5⁩؟","explanation":"بتبديل ترتيب العاملين يبقى الناتج نفسه: 5 × 2 = 2 × 5 = 10."},
+    "3ma-p1-c4-l2-q008":{"prompt":"إذا كان ⁦7 × 2 = 14⁩، فما ناتج ⁦2 × 7⁩؟","explanation":"بتبديل ترتيب العاملين يبقى الناتج نفسه: 7 × 2 = 2 × 7 = 14."},
+    "3ma-p1-c4-l2-q010":{"prompt":"إذا كان ⁦6 × 2 = 12⁩، فما ناتج ⁦2 × 6⁩؟","explanation":"بتبديل ترتيب العاملين يبقى الناتج نفسه: 6 × 2 = 2 × 6 = 12."},
+    "3ma-p1-c4-l2-q012":{"prompt":"إذا كان ⁦9 × 2 = 18⁩، فما ناتج ⁦2 × 9⁩؟","explanation":"بتبديل ترتيب العاملين يبقى الناتج نفسه: 9 × 2 = 2 × 9 = 18."},
+    "3ma-p1-c4-l2-q013":{"prompt":"إذا كان ⁦10 × 2 = 20⁩، فما ناتج ⁦2 × 10⁩؟","explanation":"بتبديل ترتيب العاملين يبقى الناتج نفسه: 10 × 2 = 2 × 10 = 20."},
+    "3ma-p1-c4-l2-q015":{"prompt":"إذا كان ⁦11 × 2 = 22⁩، فما ناتج ⁦2 × 11⁩؟","explanation":"بتبديل ترتيب العاملين يبقى الناتج نفسه: 11 × 2 = 2 × 11 = 22."},
     "3ar-p1-c2-l4-q002":{"hint":"أيّ صيغة تقولها لشخص تطلب منه الذهاب؟","explanation":"«اذهبْ» فعل أمر لأن المتكلّم يطلب من المخاطب أن يذهب."},
     "3ar-p1-c2-l4-q004":{"prompt":"ما نوع الفعل «تجلسُ» في جملة «تجلسُ الطالبةُ في مكانها الآن»؟","explanation":"يدلّ «تجلسُ» هنا على فعل يحدث الآن، فهو فعل مضارع."},
     "3ar-p1-c2-l4-q010":{"explanation":"«دخلَ» ماضٍ، و«يدخلُ» مضارع. ويمكن أن نقول: «يدخلُ الطفلُ الصفَّ الآن»."},
@@ -313,6 +327,52 @@
   };
   for(const g of window.SJ_DATA)for(const s of g.subjects)for(const p of s.parts)for(const c of p.chapters)for(const l of c.lessons)for(const q of l.q){
     if(corrections[q.id])Object.assign(q,corrections[q.id]);
+    if(q.id==="3ar-p1-c2-l5-q005")q.context=l.q[0].context;
+    if(q.id==="3ar-p1-c2-l5-q005"){
+      const choices=[["أنها تنتمي إلى وطن يجمعها مع أهله",""],["أن جميع الناس يسكنون في منزل واحد","البيت في العبارة تشبيه، والناس يسكنون بيوتًا مختلفة."],["أنها تريد بناء بيت أكبر لجدّها","تتحدث لينا عن حب الوطن، ولم تذكر بناء منزل."],["أنها تقصد البيت الذي يسكن فيه جدّها","قالت «وطني» قبل عبارة «بيتُنا الكبير»، فهي تقصد الوطن."]];
+      const keyed=[q.options.find(option=>option.id===q.correctOptionId),...q.options.filter(option=>option.id!==q.correctOptionId)];
+      keyed.forEach((option,i)=>Object.assign(option,{text:choices[i][0],feedback:choices[i][1]}));
+    }
+    if(q.id==="3ma-p1-c4-l2-q002"){
+      const choices=[["6",""],["5","هذا ناتج جمع العاملين. المطلوب الضرب."],["8","هذا ناتج مجموعة إضافية من اثنين."],["4","هذا ناتج مجموعة أقل من المطلوب."]];
+      const keyed=[q.options.find(option=>option.id===q.correctOptionId),...q.options.filter(option=>option.id!==q.correctOptionId)];
+      keyed.forEach((option,i)=>Object.assign(option,{text:choices[i][0],feedback:choices[i][1]}));
+    }
+    if(q.id==="3ma-p1-c4-l2-q004"){
+      const choices=[["8",""],["6","هذا ناتج جمع العاملين. المطلوب الضرب."],["10","هذا ناتج مجموعة إضافية من اثنين."],["16","هذا ناتج 4 × 4. المطلوب 2 × 4."]];
+      const keyed=[q.options.find(option=>option.id===q.correctOptionId),...q.options.filter(option=>option.id!==q.correctOptionId)];
+      keyed.forEach((option,i)=>Object.assign(option,{text:choices[i][0],feedback:choices[i][1]}));
+    }
+    if(q.id==="3ma-p1-c4-l2-q006"){
+      const choices=[["10",""],["7","هذا ناتج جمع العاملين. المطلوب الضرب."],["12","هذا ناتج مجموعة إضافية من اثنين."],["8","هذا ناتج مجموعة أقل من المطلوب."]];
+      const keyed=[q.options.find(option=>option.id===q.correctOptionId),...q.options.filter(option=>option.id!==q.correctOptionId)];
+      keyed.forEach((option,i)=>Object.assign(option,{text:choices[i][0],feedback:choices[i][1]}));
+    }
+    if(q.id==="3ma-p1-c4-l2-q008"){
+      const choices=[["14",""],["9","هذا ناتج جمع العاملين. المطلوب الضرب."],["16","هذا ناتج مجموعة إضافية من اثنين."],["12","هذا ناتج مجموعة أقل من المطلوب."]];
+      const keyed=[q.options.find(option=>option.id===q.correctOptionId),...q.options.filter(option=>option.id!==q.correctOptionId)];
+      keyed.forEach((option,i)=>Object.assign(option,{text:choices[i][0],feedback:choices[i][1]}));
+    }
+    if(q.id==="3ma-p1-c4-l2-q010"){
+      const choices=[["12",""],["8","هذا ناتج جمع العاملين. المطلوب الضرب."],["14","هذا ناتج مجموعة إضافية من اثنين."],["10","هذا ناتج مجموعة أقل من المطلوب."]];
+      const keyed=[q.options.find(option=>option.id===q.correctOptionId),...q.options.filter(option=>option.id!==q.correctOptionId)];
+      keyed.forEach((option,i)=>Object.assign(option,{text:choices[i][0],feedback:choices[i][1]}));
+    }
+    if(q.id==="3ma-p1-c4-l2-q012"){
+      const choices=[["18",""],["11","هذا ناتج جمع العاملين. المطلوب الضرب."],["20","هذا ناتج مجموعة إضافية من اثنين."],["16","هذا ناتج مجموعة أقل من المطلوب."]];
+      const keyed=[q.options.find(option=>option.id===q.correctOptionId),...q.options.filter(option=>option.id!==q.correctOptionId)];
+      keyed.forEach((option,i)=>Object.assign(option,{text:choices[i][0],feedback:choices[i][1]}));
+    }
+    if(q.id==="3ma-p1-c4-l2-q013"){
+      const choices=[["20",""],["12","هذا ناتج جمع العاملين. المطلوب الضرب."],["22","هذا ناتج مجموعة إضافية من اثنين."],["18","هذا ناتج مجموعة أقل من المطلوب."]];
+      const keyed=[q.options.find(option=>option.id===q.correctOptionId),...q.options.filter(option=>option.id!==q.correctOptionId)];
+      keyed.forEach((option,i)=>Object.assign(option,{text:choices[i][0],feedback:choices[i][1]}));
+    }
+    if(q.id==="3ma-p1-c4-l2-q015"){
+      const choices=[["22",""],["13","هذا ناتج جمع العاملين. المطلوب الضرب."],["24","هذا ناتج مجموعة إضافية من اثنين."],["20","هذا ناتج مجموعة أقل من المطلوب."]];
+      const keyed=[q.options.find(option=>option.id===q.correctOptionId),...q.options.filter(option=>option.id!==q.correctOptionId)];
+      keyed.forEach((option,i)=>Object.assign(option,{text:choices[i][0],feedback:choices[i][1]}));
+    }
     if(q.id==="3ma-p1-c4-l1-q001"){
       const feedback={
         "8":"هذا ناتج جمع 5 و3. المطلوب خمس مجموعات من 3 نجوم.",
