@@ -1,10 +1,10 @@
-const CACHE = 'skills-journey-clean-v174';
+const CACHE = 'skills-journey-clean-v175';
 const CORE = [
   './',
   './manifest.webmanifest',
   './index.html',
-  './data/g3.js?v=172',
-  './data/g6.js?v=172'
+  './data/g3.js?v=175',
+  './data/g6.js?v=175'
 ];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(CORE)).then(() => self.skipWaiting()));

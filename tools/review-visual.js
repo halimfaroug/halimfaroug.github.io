@@ -30,8 +30,8 @@ for(const g of ctx.window.SJ_DATA)for(const s of g.subjects)if(s.id==='ma')for(c
  }else if(header==='نتائج استطلاع:'&&data.length===1){
   const colors=data[0].split('،').map(x=>x.trim()),map={};colors.forEach(x=>map[x]=(map[x]||0)+1);rows=Object.entries(map);
   if(prompt==='ما اللون الأكثر تكرارًا؟')verify(q,extreme(rows,true),'survey');
-  else if(m=prompt.match(/^كم مرة تكرّر اللون (.+)؟$/))verify(q,map[m[1]]||0,'survey');
-  else if(m=prompt.match(/^كم يزيد تكرار اللون (.+) على تكرار اللون (.+)؟$/))verify(q,(map[m[1]]||0)-(map[m[2]]||0),'survey');
+  else if(m=prompt.match(/^كم مرة تكرّر اللون ال(.+)؟$/))verify(q,map[m[1]]||0,'survey');
+  else if(m=prompt.match(/^كم يزيد تكرار اللون ال(.+) على تكرار اللون ال(.+)؟$/))verify(q,(map[m[1]]||0)-(map[m[2]]||0),'survey');
  }else if(header==='سكان إحدى القرى (نسمة):'&&data.length){
   rows=data.map(r=>r.match(/^(\d+) هـ:\s*(\d+)$/));if(rows.some(x=>!x))continue;rows=rows.map(x=>[+x[1],+x[2]]);const map=Object.fromEntries(rows);
   if(m=prompt.match(/^كم كان التغيّر في عدد السكان من سنة (\d+) هـ إلى سنة (\d+) هـ؟/)){if(map[m[1]]!==undefined&&map[m[2]]!==undefined)verify(q,map[m[2]]-map[m[1]],'population')}

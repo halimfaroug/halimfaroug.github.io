@@ -1,6 +1,6 @@
 // صفحة «رحلات تعليمية» الرئيسية فقط: تعمل دون إنترنت.
 // لا تتدخّل في طلبات التطبيقات (لكل تطبيق ملفه الخاص)، ولا تحذف إلا ذاكرتها هي (hub-).
-const CACHE='hub-v4',PREFIX='hub-';
+const CACHE='hub-v5',PREFIX='hub-';
 const FILES=['./','./index.html','./manifest.webmanifest','./icon.svg','./icon-192.png','./icon-512.png'];
 self.addEventListener('install',e=>{if(RETIRED){self.skipWaiting();return}e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
 // على learning-journeys-sa.vercel.app يُفتح تطبيق «رحلة المهارات» وحده: تُحذف النسخة المحفوظة من هذه الصفحة.
