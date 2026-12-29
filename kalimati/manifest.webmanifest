@@ -1,7 +1,8 @@
 {
  "name": "Kalimati — My Words",
  "short_name": "Kalimati",
- "description": "English–Arabic word practice for young readers. 20+ picture word books, flashcards, spoken words, games and streaks.",
+ "description": "English–Arabic word practice for young readers. 8 little word books, flashcards, spoken words, games and streaks.",
+ "id": "/kalimati/",
  "start_url": "/kalimati/",
  "display": "standalone",
  "background_color": "#fefce8",

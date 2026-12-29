@@ -1,5 +1,7 @@
-# Kalimati source revision
+# Kalimati free version
 
-The source repository is `halimfaroug/kalimati-crafter`, base commit `5336409259b930c2666e3844abd4308ef729a218`. The accompanying patch records the changes used to build the static copy in this repository. It adds an opt-in speech-recognition control, explains its privacy implications, avoids misleading pronunciation scores, and configures a static build at `/kalimati/`.
+This folder holds the free 8-book version (December 2026): Colours, Numbers, Family, Animals, Food and Drink, My Body, Greetings and My First Sentences.
 
-To reproduce, check out the base commit in the source repository, apply `revision.patch`, install the dependencies from the source repository, and build with Vite. Copy the generated static assets and shell into `kalimati/`, retaining the progress-migration snippet and `/count.js?v=2` in `index.html`. The collection keeps previous hashed assets for existing cached sessions.
+It was made from the earlier build by replacing the English word meanings with original ones, removing speech recognition and visit counting, bundling the fonts, and adding offline support (`sw.js`) and a privacy page (`privacy.html`). The earlier 37-book build is in the Git history, up to commit `b0e8380`. `revision.patch` describes that earlier build.
+
+Raise the cache name in `sw.js` with every change.
