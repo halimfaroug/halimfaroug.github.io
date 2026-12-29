@@ -1,6 +1,6 @@
 // تدقيق مستقل لمفاتيح أسئلة الرسوم المولّدة ذات البنية المعروفة؛ لا يقيم جودة العرض أو المحتوى كله.
 const fs=require('fs'),vm=require('vm'),ctx={window:{}};vm.createContext(ctx);
-for(const f of ['g3.js','g6.js','enrichment.js'])vm.runInContext(fs.readFileSync('skills-journey/data/'+f,'utf8'),ctx);
+for(const f of ['g3.js','g6.js'])vm.runInContext(fs.readFileSync('skills-journey/data/'+f,'utf8'),ctx);
 const clean=x=>String(x||'').replace(/[⁦-⁩]/g,'').trim(), errors=[], counts={};let checked=0;
 function verify(q,expected,type){if(expected===undefined)return;if(expected===null){errors.push({id:q.id,prompt:q.prompt,issue:'توجد قيمتان أو أكثر متساويتان في القيمة القصوى أو الدنيا'});return;}const answer=clean(q.options.find(o=>o.id===q.correctOptionId)?.text),want=String(expected);checked++;counts[type]=(counts[type]||0)+1;if(answer!==want)errors.push({id:q.id,prompt:q.prompt,answer,expected:want});}
 function extreme(rows,maximum){const v=rows.map(x=>x[1]),best=maximum?Math.max(...v):Math.min(...v),found=rows.filter(x=>x[1]===best);return found.length===1?found[0][0]:null}

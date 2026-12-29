@@ -1,5 +1,5 @@
 // فحص مستقل لبعض أسئلة المقارنة والقيمة المنزلية والتحليل؛ ليس مراجعة تربوية شاملة.
-const fs=require('fs'),vm=require('vm'),ctx={window:{}};vm.createContext(ctx);for(const f of ['g3.js','g6.js','enrichment.js'])vm.runInContext(fs.readFileSync('skills-journey/data/'+f,'utf8'),ctx);
+const fs=require('fs'),vm=require('vm'),ctx={window:{}};vm.createContext(ctx);for(const f of ['g3.js','g6.js'])vm.runInContext(fs.readFileSync('skills-journey/data/'+f,'utf8'),ctx);
 const clean=x=>String(x||'').replace(/[⁦-⁩]/g,'').trim(),sup={'⁰':'0','¹':'1','²':'2','³':'3','⁴':'4','⁵':'5','⁶':'6','⁷':'7','⁸':'8','⁹':'9'};
 const numeric=x=>{x=clean(x).replace(/\s/g,'');let f=x.match(/^(\d+)\/(\d+)$/);if(f&&+f[2])return +f[1]/+f[2];return /^\d+(?:\.\d+)?$/.test(x)?Number(x):NaN};
 const prime=n=>Number.isInteger(n)&&n>=2&&Array.from({length:Math.floor(Math.sqrt(n))-1},(_,i)=>i+2).every(d=>n%d!==0);

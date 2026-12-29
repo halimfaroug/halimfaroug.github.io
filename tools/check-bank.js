@@ -5,7 +5,6 @@ const root=path.join(__dirname,"..","skills-journey");const errors=[],warn=[];
 const ctx={window:{}};vm.createContext(ctx);
 const files=fs.readdirSync(path.join(root,"data")).filter(f=>/^g\d+\.js$/.test(f)).sort((a,b)=>parseInt(a.slice(1))-parseInt(b.slice(1)));
 for(const f of files){try{vm.runInContext(fs.readFileSync(path.join(root,"data",f),"utf8"),ctx,{filename:f})}catch(e){errors.push(`${f}: لا يمكن قراءة الملف (${e.message})`)}}
-try{vm.runInContext(fs.readFileSync(path.join(root,"data/enrichment.js"),"utf8"),ctx,{filename:"enrichment.js"})}catch(e){errors.push("enrichment.js: "+e.message)}
 const D=ctx.window.SJ_DATA||[];if(!D.length)errors.push("لا توجد بيانات");
 const ids=new Set(),lids=new Set();let nQ=0,nL=0;
 const strip=t=>String(t||"").replace(/[ً-ْـ⁦-⁩]/g,"").replace(/\s+/g," ").trim();

@@ -1,5 +1,5 @@
 const fs=require('fs'),vm=require('vm'),ctx={window:{}};vm.createContext(ctx);
-for(const f of ['g3.js','g6.js','enrichment.js'])vm.runInContext(fs.readFileSync('skills-journey/data/'+f,'utf8'),ctx);
+for(const f of ['g3.js','g6.js'])vm.runInContext(fs.readFileSync('skills-journey/data/'+f,'utf8'),ctx);
 let n=0,bad=[],counts={};const clean=s=>String(s||'').replace(/[⁦-⁩]/g,'').trim(),num=s=>{const value=clean(s).replace(/,/g,'').replace(/°$/,'');return value?Number(value):NaN;};
 for(const g of ctx.window.SJ_DATA)for(const s of g.subjects)for(const p of s.parts)for(const c of p.chapters)for(const l of c.lessons)for(const q of l.q){
  const p=clean(q.prompt), correct=clean(q.options.find(o=>o.id===q.correctOptionId)?.text);let m,expected,category;
