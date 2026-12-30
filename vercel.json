@@ -1,6 +1,6 @@
 {
   "trailingSlash": true,
   "redirects": [
-    { "source": "/((?!skills-journey(?:/|$)|sw\\.js$|\\.well-known/).*)", "destination": "/skills-journey/", "permanent": false }
+    { "source": "/((?!skills-journey(?:/|$)|gift(?:/|$)|sw\\.js$|\\.well-known/).*)", "destination": "/skills-journey/", "permanent": false }
   ]
 }
